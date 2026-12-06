@@ -205,23 +205,28 @@
     .klass-row.valgt { border-left: 3px solid var(--gold); padding-left: 8px; }
     .stat-steps { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
     .stat-step {
-      display: grid; grid-template-columns: minmax(6.5rem, 1fr) auto auto;
-      align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border);
+      display: grid; grid-template-columns: minmax(5.2rem, 1fr) auto auto;
+      align-items: end; gap: 4px 8px; background: var(--bg); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 8px;
     }
-    .stat-step .slabel { font-weight: 650; font-size: .92rem; }
-    .stepper { display: flex; align-items: center; gap: 4px; }
+    .stat-step .slabel { font-weight: 650; font-size: .92rem; line-height: 1.2; padding-bottom: 8px; }
+    .step-col { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .step-col .scap { font-size: .68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .stepper { display: flex; align-items: center; gap: 3px; }
     .stepper button {
       min-width: var(--tap); min-height: var(--tap); width: var(--tap); padding: 0;
       font-size: 1.45rem; font-weight: 700; line-height: 1; border-radius: 10px;
     }
-    .stepper .naa-val {
-      min-width: 2.1rem; text-align: center; font-variant-numeric: tabular-nums;
+    .stepper .val {
+      min-width: 2rem; text-align: center; font-variant-numeric: tabular-nums;
       font-weight: 700; font-size: 1.05rem;
     }
-    .tak-lock { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .tak-lock .lock { font-size: .75rem; }
-    .stat-step input.tak-edit { width: 4.6rem; min-height: var(--tap); padding: 8px; }
+    @media (max-width: 520px) {
+      .stat-step { grid-template-columns: 1fr 1fr; align-items: center; }
+      .stat-step .slabel { grid-column: 1 / -1; padding-bottom: 0; font-size: .88rem; }
+      .step-col { width: 100%; }
+      .stepper { justify-content: center; }
+    }
     .tops-label { margin: 10px 0 6px; font-size: .8rem; color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
     noscript .banner { margin: 16px; }
   </style>
@@ -294,7 +299,7 @@
 
     <section aria-labelledby="klasser-title">
       <h2 id="klasser-title">Klasse og trening</h2>
-      <p class="lede">Velg klasse direkte på kortet. «Tren mest på» følger valgt klasse, eller beste forslag hvis du lar den stå på Ingen. Vekting og støttestats er <span class="est">⚠️ estimat</span>. Bruk + og − for å oppdatere nå-verdier. Taket er låst her og endres bare under «Endre».</p>
+      <p class="lede">Velg klasse direkte på kortet. «Tren mest på» følger valgt klasse, eller beste forslag hvis du lar den stå på Ingen. Vekting og støttestats er <span class="est">⚠️ estimat</span>. Bruk + og − på kortet for både nå-verdi og tak (potensial), for eksempel når taket stiger etter spesielle kamper.</p>
       <div class="class-grid" id="class-grid"></div>
     </section>
 
@@ -302,7 +307,7 @@
       <div class="editor-head">
         <h2 id="editor-title">Gladiatorer</h2>
       </div>
-      <p class="lede">Bruk + og − for nå-verdier. Taket er låst etter opprettelse – trykk «Endre» for å justere navn, alder, trekk eller tak. Alt lagres automatisk i nettleseren.</p>
+      <p class="lede">Bruk + og − for både nå-verdi og tak. Trykk «Endre» for å justere navn, alder og trekk. Alt lagres automatisk i nettleseren.</p>
 
       <div id="editor"></div>
 
@@ -748,7 +753,26 @@
         klasseOptions(gl.klasse) + "</select></label>";
     }
 
-    function statSteppersHtml(gl, editing) {
+    var STAT_TAK_MAX = 99;
+
+    function minTak(naa) {
+      var n = num(naa, 0);
+      return n < 1 ? 1 : n;
+    }
+
+    function stepperHtml(gl, st, field, value, minusDis, plusDis) {
+      var cap = field === "maks" ? "Tak" : "Nå";
+      var capLower = field === "maks" ? "tak" : "nå";
+      return '<div class="step-col">' +
+        '<span class="scap">' + cap + "</span>" +
+        '<div class="stepper">' +
+        '<button type="button" data-nudge="' + gl.id + '" data-stat="' + st.key + '" data-field="' + field + '" data-delta="-1" aria-label="Senk ' + escapeHtml(st.label) + " " + capLower + '"' + minusDis + ">−</button>" +
+        '<span class="val" data-stat-display="' + gl.id + '" data-stat="' + st.key + '" data-field="' + field + '">' + fmtNum(value) + "</span>" +
+        '<button type="button" data-nudge="' + gl.id + '" data-stat="' + st.key + '" data-field="' + field + '" data-delta="1" aria-label="Øk ' + escapeHtml(st.label) + " " + capLower + '"' + plusDis + ">+</button>" +
+        "</div></div>";
+    }
+
+    function statSteppersHtml(gl) {
       var html = '<div class="stat-steps">';
       var i;
       for (i = 0; i < STATS.length; i++) {
@@ -756,22 +780,15 @@
         var s = gl.stats[st.key];
         var naa = num(s.naa, 0);
         var maks = num(s.maks, 0);
-        var minusDis = naa <= 0 ? " disabled" : "";
-        var plusDis = naa >= maks ? " disabled" : "";
-        var takCell;
-        if (editing) {
-          var bad = naa > maks ? " warn-stat" : "";
-          takCell = '<input type="number" class="tak-edit' + bad + '" inputmode="numeric" min="0" max="99" step="1" data-id="' + gl.id + '" data-stat="' + st.key + '" data-field="maks" value="' + escapeHtml(s.maks) + '" aria-label="' + escapeHtml(st.label) + ' tak">';
-        } else {
-          takCell = '<span class="tak-lock"><span class="lock">tak</span> ' + fmtNum(maks) + "</span>";
-        }
+        var naaMinus = naa <= 0 ? " disabled" : "";
+        var naaPlus = naa >= maks ? " disabled" : "";
+        var takMinus = maks <= minTak(naa) ? " disabled" : "";
+        var takPlus = maks >= STAT_TAK_MAX ? " disabled" : "";
         html += '<div class="stat-step" data-stat-row="' + st.key + '">' +
           '<span class="slabel">' + escapeHtml(st.label) + "</span>" +
-          '<div class="stepper">' +
-          '<button type="button" data-nudge="' + gl.id + '" data-stat="' + st.key + '" data-delta="-1" aria-label="Senk ' + escapeHtml(st.label) + '"' + minusDis + ">−</button>" +
-          '<span class="naa-val" data-naa-display="' + gl.id + '" data-stat="' + st.key + '">' + fmtNum(naa) + "</span>" +
-          '<button type="button" data-nudge="' + gl.id + '" data-stat="' + st.key + '" data-delta="1" aria-label="Øk ' + escapeHtml(st.label) + '"' + plusDis + ">+</button>" +
-          "</div>" + takCell + "</div>";
+          stepperHtml(gl, st, "naa", naa, naaMinus, naaPlus) +
+          stepperHtml(gl, st, "maks", maks, takMinus, takPlus) +
+          "</div>";
       }
       html += "</div>";
       return html;
@@ -1107,7 +1124,7 @@
           trainingHtml(r.gl) +
           '<p class="tops-label">Topp 3 klasser</p>' +
           rowsHtml +
-          statSteppersHtml(r.gl, false) +
+          statSteppersHtml(r.gl) +
           "</article>";
       }
       root.innerHTML = html;
@@ -1166,7 +1183,7 @@
           html += '<p class="lede" style="margin-bottom:8px">' + escapeHtml(alderTxt) + (gl.disciplined ? " · Disiplinert" : "") + (gl.oldTrait ? " · Old-trait" : "") + "</p>" +
             klasseSelectHtml(gl);
         }
-        html += statSteppersHtml(gl, editing) +
+        html += statSteppersHtml(gl) +
           '<div class="edit-actions">' +
           (editing
             ? '<button type="button" class="primary" data-done-edit="' + gl.id + '">Ferdig</button>' +
@@ -1219,11 +1236,21 @@
       refreshViews(false);
     }
 
-    function nudgeStat(id, statKey, delta) {
+    function nudgeStat(id, statKey, delta, field) {
       var gl = findGl(id);
       if (!gl || !gl.stats[statKey]) return null;
+      var naa = num(gl.stats[statKey].naa, 0);
       var maks = num(gl.stats[statKey].maks, 0);
-      var naa = num(gl.stats[statKey].naa, 0) + (delta < 0 ? -1 : 1);
+      var step = delta < 0 ? -1 : 1;
+      if (field === "maks") {
+        maks += step;
+        if (maks > STAT_TAK_MAX) maks = STAT_TAK_MAX;
+        if (maks < minTak(naa)) maks = minTak(naa);
+        gl.stats[statKey].maks = maks;
+        refreshViews(false);
+        return maks;
+      }
+      naa += step;
       if (naa < 0) naa = 0;
       if (naa > maks) naa = maks;
       gl.stats[statKey].naa = naa;
@@ -1276,7 +1303,7 @@
         if (!t.getAttribute) { t = t.parentNode; continue; }
         if (t.getAttribute("data-nudge")) {
           e.preventDefault();
-          nudgeStat(t.getAttribute("data-nudge"), t.getAttribute("data-stat"), num(t.getAttribute("data-delta"), 0));
+          nudgeStat(t.getAttribute("data-nudge"), t.getAttribute("data-stat"), num(t.getAttribute("data-delta"), 0), t.getAttribute("data-field"));
           return;
         }
         if (t.getAttribute("data-start-edit")) {
