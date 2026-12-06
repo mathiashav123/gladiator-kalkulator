@@ -171,6 +171,52 @@
     }
     .toast.show { opacity: 1; }
     footer { color: var(--muted); font-size: .82rem; text-align: center; margin-top: 8px; }
+    .tabs {
+      display: flex; gap: 6px; position: sticky; top: 0; z-index: 16;
+      background: var(--bg); padding: 8px 0 10px; margin: 0 0 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs button { flex: 1 1 0; min-height: var(--tap); font-weight: 650; }
+    .tabs button[aria-selected="true"] {
+      border-color: var(--gold-dim); background: #3a2f1a; color: #f3e6c4;
+    }
+    .tab-panel[hidden] { display: none !important; }
+    @media (max-width: 699px) {
+      .tabs {
+        position: fixed; top: auto; bottom: 0; left: 0; right: 0;
+        margin: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        border-bottom: none; border-top: 1px solid var(--border);
+        background: #1b1a17;
+      }
+      body { padding-bottom: 78px; }
+      .toast { bottom: 86px; }
+    }
+    .modal { max-width: 24rem; }
+    #modal-fields { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; }
+    #modal-fields[hidden] { display: none !important; }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+    .seg button[aria-pressed="true"] {
+      border-color: var(--gold-dim); background: #3a2f1a; color: #f3e6c4;
+    }
+    .hall-banner {
+      background: rgba(212,166,87,.1); border: 1px solid var(--gold-dim);
+      border-radius: 10px; padding: 12px 14px; margin: 0 0 14px;
+    }
+    .hall-banner p { margin: 0 0 4px; }
+    .hall-banner p:last-child { margin: 0; }
+    .hcard {
+      background: var(--bg-elev-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .hcard.best { border-color: var(--gold-dim); background: #2a2318; }
+    .hcard .rhead { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .hmeta { margin: 4px 0 8px; color: var(--muted); font-size: .88rem; }
+    .stats-line { margin: 0 0 8px; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+    .klasse-read { margin: 0 0 8px; font-size: .95rem; }
+    .tag.sold { color: #f3e6c4; border-color: var(--gold-dim); background: #3a2f1a; }
+    .tag.dead { color: #edc4bc; border-color: #6a3a32; background: #2c1916; }
+    .tag.live { color: #d4e8c4; border-color: #4a6a38; background: #1c2a16; }
+    button.sold { border-color: var(--gold-dim); color: #f3e6c4; }
     .modal-back {
       position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 40;
       display: flex; align-items: flex-end; justify-content: center; padding: 16px;
@@ -250,9 +296,16 @@
       </div>
     </header>
 
+    <nav class="tabs" id="tab-bar" role="tablist" aria-label="Sider">
+      <button type="button" role="tab" id="tab-oversikt" data-tab="oversikt" aria-controls="panel-oversikt" aria-selected="true">Oversikt</button>
+      <button type="button" role="tab" id="tab-rediger" data-tab="rediger" aria-controls="panel-rediger" aria-selected="false">Rediger</button>
+      <button type="button" role="tab" id="tab-historikk" data-tab="historikk" aria-controls="panel-historikk" aria-selected="false">Historikk</button>
+    </nav>
+
     <div id="storage-banner" class="banner" hidden></div>
     <div id="error-banner" class="banner error" hidden></div>
 
+    <div id="panel-oversikt" class="tab-panel" data-panel="oversikt" role="tabpanel" aria-labelledby="tab-oversikt">
     <section id="lagbalanse-sec" aria-labelledby="lagbalanse-title">
       <h2 id="lagbalanse-title">Lagbalanse</h2>
       <div id="lagbalanse"></div>
@@ -299,15 +352,17 @@
 
     <section aria-labelledby="klasser-title">
       <h2 id="klasser-title">Klasse og trening</h2>
-      <p class="lede">Velg klasse direkte på kortet. «Tren mest på» følger valgt klasse, eller beste forslag hvis du lar den stå på Ingen. Vekting og støttestats er <span class="est">⚠️ estimat</span>. Bruk + og − på kortet for både nå-verdi og tak (potensial), for eksempel når taket stiger etter spesielle kamper.</p>
+      <p class="lede">Valgt klasse og «Tren mest på» for hver gladiator. Vekting og støttestats er <span class="est">⚠️ estimat</span>. Gå til Rediger for å endre tall, klasse, eller registrere død og salg.</p>
       <div class="class-grid" id="class-grid"></div>
     </section>
+    </div>
 
+    <div id="panel-rediger" class="tab-panel" data-panel="rediger" role="tabpanel" aria-labelledby="tab-rediger" hidden>
     <section aria-labelledby="editor-title">
       <div class="editor-head">
         <h2 id="editor-title">Gladiatorer</h2>
       </div>
-      <p class="lede">Bruk + og − for både nå-verdi og tak. Trykk «Endre» for å justere navn, alder og trekk. Alt lagres automatisk i nettleseren.</p>
+      <p class="lede">Bruk + og − for både nå-verdi og tak. Trykk «Endre» for navn, alder og trekk. «Død» og «Solgt» flytter dem til Historikk. Alt lagres automatisk.</p>
 
       <div id="editor"></div>
 
@@ -331,6 +386,7 @@
         <div class="checks">
           <label class="check"><input type="checkbox" id="add-old"> Old-trait</label>
           <label class="check"><input type="checkbox" id="add-disciplined"> Disiplinert</label>
+          <label class="check"><input type="checkbox" id="add-brutal"> Brutal</label>
         </div>
         <table class="stat-table">
           <thead>
@@ -347,11 +403,31 @@
       <details class="extra" id="paste-box">
         <summary>Lim inn JSON i stedet for å velge fil</summary>
         <div class="body">
-          <textarea id="paste-json" placeholder='{"version":1,"gladiators":[...]}'></textarea>
+          <textarea id="paste-json" placeholder='{"version":2,"gladiators":[...],"archive":[...]}'></textarea>
           <button type="button" id="btn-paste" class="primary">Importer innlimt JSON</button>
         </div>
       </details>
     </section>
+    </div>
+
+    <div id="panel-historikk" class="tab-panel" data-panel="historikk" role="tabpanel" aria-labelledby="tab-historikk" hidden>
+      <section aria-labelledby="historikk-title">
+        <h2 id="historikk-title">Historikk / Hall of Fame</h2>
+        <p class="lede">Alle du har hatt, både de som er i stallen nå og de som er døde eller solgt. «Beste noensinne» er den høyeste poengsummen gjennom tidene.</p>
+        <div id="hall-banner"></div>
+        <div class="seg" id="hist-filters">
+          <button type="button" data-hist-filter="alle" aria-pressed="true">Alle</button>
+          <button type="button" data-hist-filter="aktive" aria-pressed="false">Aktive</button>
+          <button type="button" data-hist-filter="dode" aria-pressed="false">Døde</button>
+          <button type="button" data-hist-filter="solgte" aria-pressed="false">Solgte</button>
+        </div>
+        <div class="seg" id="hist-sort">
+          <button type="button" data-hist-sort="score" aria-pressed="true">Ranger etter poeng</button>
+          <button type="button" data-hist-sort="naa" aria-pressed="false">Ranger etter beste nå-sum</button>
+        </div>
+        <div id="hall-list"></div>
+      </section>
+    </div>
 
     <footer>Dataene ligger bare i denne nettleseren. Bruk «Kopier JSON» eller «Last ned JSON» hvis du vil ta en sikkerhetskopi.</footer>
   </div>
@@ -359,6 +435,7 @@
   <div class="modal-back" id="modal-back" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-text">
       <p id="modal-text"></p>
+      <div id="modal-fields" hidden></div>
       <div class="edit-actions">
         <button type="button" class="danger" id="modal-ok">OK</button>
         <button type="button" id="modal-cancel">Avbryt</button>
@@ -487,21 +564,22 @@
         g("Ilioneus", 19, "Ingen", false, true, [13, 31], [13, 29], [11, 30], [12, 28], [12, 30], [11, 27]),
         g("Drinius", 18, "Ingen", false, false, [13, 31], [13, 36], [11, 18], [12, 28], [12, 30], [11, 28]),
         g("Arruntius", 25, "Carnifex", false, false, [22, 29], [20, 26], [19, 28], [12, 20], [14, 28], [16, 26]),
+        g("Cestinus", 21, "Ingen", false, false, [13, 31], [13, 31], [11, 23], [12, 30], [12, 26], [11, 28], true),
         g("Cadius", 23, "Ingen", false, false, [13, 30], [13, 28], [11, 22], [12, 25], [12, 24], [11, 21]),
         g("Euninus", 32, "Murmillo", false, false, [19, 27], [16, 28], [15, 24], [14, 20], [15, 21], [16, 27]),
-        g("Pheres", 34, "Ingen", false, false, [10, 27], [12, 29], [10, 23], [12, 17], [11, 28], [12, 28]),
         g("Fonteius", null, "Dimachaerus", false, false, [22, 22], [24, 24], [22, 25], [17, 17], [20, 20], [17, 17])
       ];
     }
 
-    function g(navn, alder, klasse, oldTrait, disciplined, vit, str, agi, int_, cha, end) {
-      return {
+    function g(navn, alder, klasse, oldTrait, disciplined, vit, str, agi, int_, cha, end, brutal) {
+      var gl = {
         id: uid(),
         navn: navn,
         alder: alder,
         klasse: klasse,
         oldTrait: !!oldTrait,
         disciplined: !!disciplined,
+        brutal: !!brutal,
         stats: {
           vit: { naa: vit[0], maks: vit[1] },
           str: { naa: str[0], maks: str[1] },
@@ -511,6 +589,18 @@
           end: { naa: end[0], maks: end[1] }
         }
       };
+      gl.peakNaaSum = sumNaa(gl);
+      return gl;
+    }
+
+    function exampleArchive() {
+      var phe = g("Pheres", 34, "Ingen", false, false, [10, 27], [12, 29], [10, 23], [12, 17], [11, 28], [12, 28]);
+      var recP = toArchiveRecord(phe, "Død", { note: "" });
+      recP.archivedAt = null;
+      var dov = g("Dovinus", null, "Dimachaerus", false, false, [22, 22], [22, 22], [24, 24], [15, 15], [17, 17], [17, 17]);
+      var recD = toArchiveRecord(dov, "Solgt", { note: "Solgt for å gi plass til en ny rekrutt." });
+      recD.archivedAt = null;
+      return [recP, recD];
     }
 
     function uid() {
@@ -803,6 +893,7 @@
       if (gl.oldTrait) tags.push({ t: "Gammel – risiko", k: "risk" });
       else if (gl.alder !== null && Number(gl.alder) >= 32) tags.push({ t: "Gammel – risiko", k: "risk" });
       if (gl.disciplined) tags.push({ t: "Disiplinert", k: "good" });
+      if (gl.brutal) tags.push({ t: "Brutal", k: "risk" });
       if (place === total && total > 1) tags.push({ t: "Ryker først", k: "out" });
       return tags;
     }
@@ -863,10 +954,24 @@
       return html;
     }
 
-    var state = { gladiators: [], editingId: null };
+    var state = {
+      gladiators: [],
+      archive: [],
+      editingId: null,
+      tab: "oversikt",
+      historyFilter: "alle",
+      historySort: "score"
+    };
 
     function payload() {
-      return { version: 1, gladiators: state.gladiators };
+      return {
+        version: 2,
+        gladiators: state.gladiators,
+        archive: state.archive,
+        tab: state.tab,
+        historyFilter: state.historyFilter,
+        historySort: state.historySort
+      };
     }
 
     function load() {
@@ -875,17 +980,29 @@
         var raw = storageGet(STORAGE_KEY);
         if (!raw) {
           state.gladiators = exampleGladiators();
+          state.archive = exampleArchive();
           save();
           return;
         }
         var parsed = JSON.parse(raw);
-        var list = normalizeImport(parsed);
-        if (!list.length) throw new Error("tom");
-        state.gladiators = list;
+        applySave(parsed, false);
       } catch (err) {
         state.gladiators = exampleGladiators();
+        state.archive = exampleArchive();
       }
       updateStorageBanner();
+    }
+
+    function applySave(data, fromFile) {
+      var norm = normalizeSave(data);
+      if (!norm.gladiators.length && !norm.archive.length) throw new Error("tom");
+      state.gladiators = norm.gladiators;
+      state.archive = norm.archive;
+      if (!fromFile) {
+        if (norm.tab) state.tab = norm.tab;
+        if (norm.historyFilter) state.historyFilter = norm.historyFilter;
+        if (norm.historySort) state.historySort = norm.historySort;
+      }
     }
 
     function save() {
@@ -907,14 +1024,38 @@
     }
 
     function normalizeImport(data) {
+      return normalizeSave(data).gladiators;
+    }
+
+    function isArray(v) {
+      return Object.prototype.toString.call(v) === "[object Array]";
+    }
+
+    function normalizeSave(data) {
       var arr = null;
-      if (Object.prototype.toString.call(data) === "[object Array]") arr = data;
-      else if (data && Object.prototype.toString.call(data.gladiators) === "[object Array]") arr = data.gladiators;
+      var arch = [];
+      var tab = null, historyFilter = null, historySort = null;
+      if (isArray(data)) arr = data;
+      else if (data && isArray(data.gladiators)) {
+        arr = data.gladiators;
+        if (isArray(data.archive)) arch = data.archive;
+        if (data.tab) tab = data.tab;
+        if (data.historyFilter) historyFilter = data.historyFilter;
+        if (data.historySort) historySort = data.historySort;
+      }
       if (!arr) throw new Error("Ugyldig fil. Forventet et objekt med «gladiators» eller en liste.");
       var out = [];
       var i;
       for (i = 0; i < arr.length; i++) out.push(normalizeOne(arr[i]));
-      return out;
+      var archive = [];
+      for (i = 0; i < arch.length; i++) archive.push(normalizeArchive(arch[i]));
+      var tabs = { oversikt: 1, rediger: 1, historikk: 1 };
+      if (!tabs[tab]) tab = null;
+      var filters = { alle: 1, aktive: 1, dode: 1, solgte: 1 };
+      if (!filters[historyFilter]) historyFilter = null;
+      var sorts = { score: 1, naa: 1 };
+      if (!sorts[historySort]) historySort = null;
+      return { gladiators: out, archive: archive, tab: tab, historyFilter: historyFilter, historySort: historySort };
     }
 
     function pickStat(src, key) {
@@ -942,15 +1083,187 @@
       var stats = {};
       var i;
       for (i = 0; i < STATS.length; i++) stats[STATS[i].key] = pickStat(raw, STATS[i].key);
-      return {
+      var gl = {
         id: raw.id || uid(),
         navn: raw.navn || raw.name || "",
         alder: parseAge(typeof raw.alder !== "undefined" ? raw.alder : raw.age),
         klasse: klasse,
         oldTrait: !!(raw.oldTrait || raw.old || raw["Old-trait"]),
         disciplined: !!(raw.disciplined || raw.Disciplined || raw.disiplinert || raw.Disiplinert),
+        brutal: !!(raw.brutal || raw.Brutal),
         stats: stats
       };
+      var peak = num(raw.peakNaaSum, 0);
+      var nowSum = sumNaa(gl);
+      gl.peakNaaSum = peak > nowSum ? peak : nowSum;
+      return gl;
+    }
+
+    function normalizeArchive(raw) {
+      var gl = normalizeOne(raw);
+      var status = raw.status === "Død" || raw.status === "Dod" || raw.status === "dead" ? "Død" : "Solgt";
+      if (raw.status === "Solgt" || raw.status === "sold") status = "Solgt";
+      var price = raw.salePrice;
+      if (price === "" || price === null || typeof price === "undefined") price = null;
+      else price = num(price, null);
+      var week = raw.gameWeek;
+      if (week === "" || week === null || typeof week === "undefined") week = null;
+      else week = String(week);
+      return {
+        id: gl.id,
+        navn: gl.navn,
+        alder: gl.alder,
+        klasse: gl.klasse,
+        oldTrait: gl.oldTrait,
+        disciplined: gl.disciplined,
+        brutal: gl.brutal,
+        stats: gl.stats,
+        peakNaaSum: gl.peakNaaSum,
+        status: status,
+        archivedAt: raw.archivedAt || raw.dato || null,
+        gameWeek: week,
+        salePrice: price,
+        note: raw.note || raw.merknad || "",
+        naaSum: num(raw.naaSum, sumNaa(gl)),
+        takSum: num(raw.takSum, sumMaks(gl)),
+        score: num(raw.score, rankScore(gl))
+      };
+    }
+
+    function touchPeak(gl) {
+      if (!gl) return 0;
+      var n = sumNaa(gl);
+      if (!gl.peakNaaSum || n > gl.peakNaaSum) gl.peakNaaSum = n;
+      return gl.peakNaaSum;
+    }
+
+    function toArchiveRecord(gl, status, extras) {
+      extras = extras || {};
+      touchPeak(gl);
+      var week = extras.gameWeek;
+      if (week === "" || typeof week === "undefined") week = null;
+      var price = extras.salePrice;
+      if (price === "" || typeof price === "undefined" || price === null) price = null;
+      else price = num(price, null);
+      return {
+        id: gl.id || uid(),
+        navn: gl.navn,
+        alder: gl.alder,
+        klasse: gl.klasse,
+        oldTrait: !!gl.oldTrait,
+        disciplined: !!gl.disciplined,
+        brutal: !!gl.brutal,
+        stats: {
+          vit: { naa: num(gl.stats.vit.naa, 0), maks: num(gl.stats.vit.maks, 0) },
+          str: { naa: num(gl.stats.str.naa, 0), maks: num(gl.stats.str.maks, 0) },
+          agi: { naa: num(gl.stats.agi.naa, 0), maks: num(gl.stats.agi.maks, 0) },
+          int: { naa: num(gl.stats.int.naa, 0), maks: num(gl.stats.int.maks, 0) },
+          cha: { naa: num(gl.stats.cha.naa, 0), maks: num(gl.stats.cha.maks, 0) },
+          end: { naa: num(gl.stats.end.naa, 0), maks: num(gl.stats.end.maks, 0) }
+        },
+        peakNaaSum: gl.peakNaaSum || sumNaa(gl),
+        status: status,
+        archivedAt: new Date().toISOString(),
+        gameWeek: week,
+        salePrice: status === "Solgt" ? price : null,
+        note: extras.note || "",
+        naaSum: sumNaa(gl),
+        takSum: sumMaks(gl),
+        score: rankScore(gl)
+      };
+    }
+
+    function archiveAs(id, status, extras) {
+      var gl = findGl(id);
+      if (!gl) return;
+      var rec = toArchiveRecord(gl, status, extras);
+      state.archive.unshift(rec);
+      state.gladiators = state.gladiators.filter(function (x) { return x.id !== id; });
+      if (state.editingId === id) state.editingId = null;
+      refreshViews(false);
+    }
+
+    function restoreArchived(id) {
+      var rec = null;
+      var i;
+      for (i = 0; i < state.archive.length; i++) {
+        if (state.archive[i].id === id) { rec = state.archive[i]; break; }
+      }
+      if (!rec) return;
+      var gl = normalizeOne(rec);
+      state.gladiators.push(gl);
+      state.archive = state.archive.filter(function (x) { return x.id !== id; });
+      refreshViews(false);
+      return gl;
+    }
+
+    function purgeArchived(id) {
+      state.archive = state.archive.filter(function (x) { return x.id !== id; });
+      refreshViews(false);
+    }
+
+    function hallEntries() {
+      var list = [];
+      var i;
+      for (i = 0; i < state.gladiators.length; i++) {
+        var gl = state.gladiators[i];
+        touchPeak(gl);
+        list.push({
+          id: gl.id,
+          navn: gl.navn || "Uten navn",
+          status: "Aktiv",
+          gl: gl,
+          naa: sumNaa(gl),
+          tak: sumMaks(gl),
+          peakNaa: gl.peakNaaSum || sumNaa(gl),
+          score: rankScore(gl),
+          alder: gl.alder,
+          klasse: gl.klasse,
+          archivedAt: null,
+          gameWeek: null,
+          salePrice: null,
+          note: "",
+          disciplined: gl.disciplined,
+          brutal: gl.brutal,
+          oldTrait: gl.oldTrait
+        });
+      }
+      for (i = 0; i < state.archive.length; i++) {
+        var rec = state.archive[i];
+        var ag = normalizeOne(rec);
+        list.push({
+          id: rec.id,
+          navn: rec.navn || "Uten navn",
+          status: rec.status,
+          gl: ag,
+          naa: sumNaa(ag),
+          tak: sumMaks(ag),
+          peakNaa: rec.peakNaaSum || sumNaa(ag),
+          score: rankScore(ag),
+          alder: rec.alder,
+          klasse: rec.klasse,
+          archivedAt: rec.archivedAt,
+          gameWeek: rec.gameWeek,
+          salePrice: rec.salePrice,
+          note: rec.note,
+          disciplined: rec.disciplined,
+          brutal: rec.brutal,
+          oldTrait: rec.oldTrait
+        });
+      }
+      return list;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "dato ukjent";
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return "dato ukjent";
+      return d.toLocaleDateString("nb-NO", { timeZone: "Europe/Oslo", day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function fmtGold(n) {
+      if (n === null || typeof n === "undefined" || !isFinite(n)) return "";
+      return Math.round(n).toLocaleString("nb-NO") + " gull";
     }
 
     function toast(msg) {
@@ -961,37 +1274,101 @@
       toast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
     }
 
-    function askConfirm(message, okLabel) {
+    function askForm(opts) {
       return new Promise(function (resolve) {
         var back = document.getElementById("modal-back");
         var text = document.getElementById("modal-text");
+        var fieldsBox = document.getElementById("modal-fields");
         var ok = document.getElementById("modal-ok");
         var cancel = document.getElementById("modal-cancel");
-        text.textContent = message;
-        ok.textContent = okLabel || "OK";
+        opts = opts || {};
+        var fields = opts.fields || [];
+        text.textContent = opts.message || "";
+        ok.textContent = opts.okLabel || "OK";
+        if (!fields.length) {
+          fieldsBox.hidden = true;
+          fieldsBox.innerHTML = "";
+        } else {
+          var html = "";
+          var i;
+          for (i = 0; i < fields.length; i++) {
+            var f = fields[i];
+            html += '<label class="field">' + escapeHtml(f.label) +
+              '<input id="modal-field-' + f.name + '" name="' + escapeHtml(f.name) + '" type="' + (f.type || "text") + '"' +
+              (f.inputmode ? ' inputmode="' + f.inputmode + '"' : "") +
+              (f.placeholder ? ' placeholder="' + escapeHtml(f.placeholder) + '"' : "") +
+              (typeof f.min !== "undefined" ? ' min="' + f.min + '"' : "") +
+              (typeof f.max !== "undefined" ? ' max="' + f.max + '"' : "") +
+              "></label>";
+          }
+          fieldsBox.innerHTML = html;
+          fieldsBox.hidden = false;
+        }
         back.hidden = false;
-        function done(val) {
+        function values() {
+          var v = {};
+          var i;
+          for (i = 0; i < fields.length; i++) {
+            var el = document.getElementById("modal-field-" + fields[i].name);
+            v[fields[i].name] = el ? el.value : "";
+          }
+          return v;
+        }
+        function done(okFlag) {
+          var vals = values();
           back.hidden = true;
+          fieldsBox.hidden = true;
+          fieldsBox.innerHTML = "";
           ok.removeEventListener("click", onOk);
           cancel.removeEventListener("click", onCancel);
           back.removeEventListener("click", onBack);
-          resolve(val);
+          back.removeEventListener("keydown", onKey);
+          resolve(okFlag ? { ok: true, values: vals } : { ok: false, values: vals });
         }
         function onOk() { done(true); }
         function onCancel() { done(false); }
         function onBack(e) { if (e.target === back) done(false); }
+        function onKey(e) {
+          if (e.key === "Enter") { e.preventDefault(); done(true); }
+          if (e.key === "Escape") { e.preventDefault(); done(false); }
+        }
         ok.addEventListener("click", onOk);
         cancel.addEventListener("click", onCancel);
         back.addEventListener("click", onBack);
-        ok.focus();
+        back.addEventListener("keydown", onKey);
+        if (fields.length) {
+          var first = document.getElementById("modal-field-" + fields[0].name);
+          if (first) first.focus();
+          else ok.focus();
+        } else ok.focus();
       });
     }
 
+    function askConfirm(message, okLabel) {
+      return askForm({ message: message, okLabel: okLabel }).then(function (r) { return r.ok; });
+    }
+
+    function setTab(name) {
+      if (name !== "oversikt" && name !== "rediger" && name !== "historikk") name = "oversikt";
+      state.tab = name;
+      var panels = document.querySelectorAll(".tab-panel");
+      var i;
+      for (i = 0; i < panels.length; i++) {
+        panels[i].hidden = panels[i].getAttribute("data-panel") !== name;
+      }
+      var tabs = document.querySelectorAll(".tabs [data-tab]");
+      for (i = 0; i < tabs.length; i++) {
+        tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-tab") === name ? "true" : "false");
+      }
+    }
+
     function render() {
+      setTab(state.tab);
       renderBalance();
       renderRank();
       renderClasses();
       renderEditor();
+      renderHistory();
     }
 
     function renderBalance() {
@@ -1053,7 +1430,7 @@
         table += "<tr>" +
           '<td class="plass">' + place + "</td>" +
           "<td>" + escapeHtml(r.navn) + "</td>" +
-          "<td>" + klasseSelectHtml(r.gl) + "</td>" +
+          "<td>" + escapeHtml((r.gl.klasse && r.gl.klasse !== "Ingen") ? r.gl.klasse : "Ingen") + "</td>" +
           '<td class="num">' + fmtNum(r.naa) + "</td>" +
           '<td class="num">' + fmtNum(r.tak) + "</td>" +
           '<td class="num">' + fmtNum(r.vekst) + "</td>" +
@@ -1067,7 +1444,7 @@
           "<strong>" + fmtScore(r.score) + "</strong></div>" +
           '<p class="rmeta">Nå ' + fmtNum(r.naa) + " · Tak " + fmtNum(r.tak) + " · Vekst " + fmtNum(r.vekst) + " · " + alderTxt + "</p>" +
           '<div class="tags">' + tags + "</div>" +
-          klasseSelectHtml(r.gl) +
+          '<p class="hmeta">' + escapeHtml((r.gl.klasse && r.gl.klasse !== "Ingen") ? r.gl.klasse : "Ingen klasse") + "</p>" +
           "</article>";
       }
       body.innerHTML = table;
@@ -1118,13 +1495,23 @@
             "</div>";
         }
         var alder = r.alder === null || typeof r.alder === "undefined" ? "alder ukjent" : r.alder + " år";
+        var klasseTxt = chosen ? chosen : "ingen klasse ennå";
+        var traits = (r.gl.disciplined ? " · Disiplinert" : "") + (r.gl.brutal ? " · Brutal" : "") + (r.gl.oldTrait ? " · Old-trait" : "");
+        var statLine = "";
+        var si;
+        for (si = 0; si < STATS.length; si++) {
+          var st = STATS[si];
+          var s = r.gl.stats[st.key];
+          if (si) statLine += " · ";
+          statLine += st.label.slice(0, 3) + " " + fmtNum(num(s.naa, 0)) + "/" + fmtNum(num(s.maks, 0));
+        }
         html += '<article class="gcard" data-card="' + r.gl.id + '"><h3>' + escapeHtml(r.navn) + "</h3>" +
-          '<p class="meta">Tak ' + fmtNum(r.tak) + " · " + alder + (r.gl.disciplined ? " · Disiplinert" : "") + "</p>" +
-          klasseSelectHtml(r.gl) +
+          '<p class="meta">Tak ' + fmtNum(r.tak) + " · Nå " + fmtNum(r.naa) + " · " + alder + traits + "</p>" +
+          '<p class="klasse-read"><strong>Valgt klasse:</strong> ' + escapeHtml(klasseTxt) + "</p>" +
+          '<p class="stats-line">' + escapeHtml(statLine) + "</p>" +
           trainingHtml(r.gl) +
           '<p class="tops-label">Topp 3 klasser</p>' +
           rowsHtml +
-          statSteppersHtml(r.gl) +
           "</article>";
       }
       root.innerHTML = html;
@@ -1177,19 +1564,21 @@
             '<div class="checks">' +
             '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="oldTrait"' + (gl.oldTrait ? " checked" : "") + "> Old-trait</label>" +
             '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="disciplined"' + (gl.disciplined ? " checked" : "") + "> Disiplinert</label>" +
+            '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="brutal"' + (gl.brutal ? " checked" : "") + "> Brutal</label>" +
             "</div>";
         } else {
           var alderTxt = (gl.alder === null || typeof gl.alder === "undefined") ? "alder ukjent" : fmtNum(gl.alder) + " år";
-          html += '<p class="lede" style="margin-bottom:8px">' + escapeHtml(alderTxt) + (gl.disciplined ? " · Disiplinert" : "") + (gl.oldTrait ? " · Old-trait" : "") + "</p>" +
+          html += '<p class="lede" style="margin-bottom:8px">' + escapeHtml(alderTxt) + (gl.disciplined ? " · Disiplinert" : "") + (gl.brutal ? " · Brutal" : "") + (gl.oldTrait ? " · Old-trait" : "") + "</p>" +
             klasseSelectHtml(gl);
         }
         html += statSteppersHtml(gl) +
           '<div class="edit-actions">' +
           (editing
-            ? '<button type="button" class="primary" data-done-edit="' + gl.id + '">Ferdig</button>' +
-              '<button type="button" class="danger small" data-delete="' + gl.id + '">Slett</button>'
-            : '<button type="button" data-start-edit="' + gl.id + '">Endre</button>' +
-              '<button type="button" class="danger small" data-delete="' + gl.id + '">Slett</button>') +
+            ? '<button type="button" class="primary" data-done-edit="' + gl.id + '">Ferdig</button>'
+            : '<button type="button" data-start-edit="' + gl.id + '">Endre</button>') +
+          '<button type="button" class="danger" data-die="' + gl.id + '">💀 Død</button>' +
+          '<button type="button" class="sold" data-sell="' + gl.id + '">💰 Solgt</button>' +
+          '<button type="button" class="danger small" data-delete="' + gl.id + '">Slett</button>' +
           "</div></article>";
       }
       root.innerHTML = html;
@@ -1219,10 +1608,12 @@
     function refreshViews(keepEditor) {
       var y = window.scrollY || window.pageYOffset || 0;
       save();
+      setTab(state.tab);
       renderBalance();
       renderRank();
       renderClasses();
       if (!keepEditor) renderEditor();
+      renderHistory();
       if (typeof window.scrollTo === "function") window.scrollTo(0, y);
     }
 
@@ -1247,6 +1638,7 @@
         if (maks > STAT_TAK_MAX) maks = STAT_TAK_MAX;
         if (maks < minTak(naa)) maks = minTak(naa);
         gl.stats[statKey].maks = maks;
+        touchPeak(gl);
         refreshViews(false);
         return maks;
       }
@@ -1254,8 +1646,149 @@
       if (naa < 0) naa = 0;
       if (naa > maks) naa = maks;
       gl.stats[statKey].naa = naa;
+      touchPeak(gl);
       refreshViews(false);
       return naa;
+    }
+
+
+    function renderHistory() {
+      var banner = document.getElementById("hall-banner");
+      var listEl = document.getElementById("hall-list");
+      var all = hallEntries();
+      var bestScore = null, bestNaa = null;
+      var i;
+      for (i = 0; i < all.length; i++) {
+        if (!bestScore || all[i].score > bestScore.score) bestScore = all[i];
+        if (!bestNaa || all[i].peakNaa > bestNaa.peakNaa) bestNaa = all[i];
+      }
+      if (!all.length) {
+        banner.innerHTML = "";
+        listEl.innerHTML = "<p class=\"lede\">Ingen i historikken ennå.</p>";
+      } else {
+        var bhtml = "";
+        if (bestScore) {
+          bhtml += '<div class="hall-banner"><p><strong>Beste noensinne:</strong> ' + escapeHtml(bestScore.navn) +
+            " med " + fmtScore(bestScore.score) + " poeng" +
+            (bestScore.status !== "Aktiv" ? " (" + escapeHtml(bestScore.status) + ")" : "") + ".</p>";
+          if (bestNaa) {
+            bhtml += "<p><strong>Beste nå-sum:</strong> " + escapeHtml(bestNaa.navn) + " med " + fmtNum(bestNaa.peakNaa) +
+              (bestNaa.status !== "Aktiv" ? " (" + escapeHtml(bestNaa.status) + ")" : "") + ".</p>";
+          }
+          bhtml += "</div>";
+        }
+        banner.innerHTML = bhtml;
+        var filter = state.historyFilter || "alle";
+        var filtered = [];
+        for (i = 0; i < all.length; i++) {
+          var st = all[i].status;
+          if (filter === "alle") filtered.push(all[i]);
+          else if (filter === "aktive" && st === "Aktiv") filtered.push(all[i]);
+          else if (filter === "dode" && st === "Død") filtered.push(all[i]);
+          else if (filter === "solgte" && st === "Solgt") filtered.push(all[i]);
+        }
+        var sortKey = state.historySort || "score";
+        filtered.sort(function (a, b) {
+          if (sortKey === "naa") {
+            if (b.peakNaa !== a.peakNaa) return b.peakNaa - a.peakNaa;
+          }
+          if (b.score !== a.score) return b.score - a.score;
+          if (b.tak !== a.tak) return b.tak - a.tak;
+          return (a.navn || "").localeCompare(b.navn || "", "nb");
+        });
+        if (!filtered.length) {
+          listEl.innerHTML = "<p class=\"lede\">Ingen i dette filteret.</p>";
+        } else {
+          var html = "";
+          for (i = 0; i < filtered.length; i++) {
+            var e = filtered[i];
+            var isBest = bestScore && e.id === bestScore.id && e.status === bestScore.status;
+            var isBestNaa = bestNaa && e.id === bestNaa.id && e.status === bestNaa.status;
+            var tags = [];
+            if (e.status === "Aktiv") tags.push({ t: "Aktiv", k: "live" });
+            else if (e.status === "Død") tags.push({ t: "Død", k: "dead" });
+            else tags.push({ t: "Solgt", k: "sold" });
+            if (isBest) tags.push({ t: "Beste noensinne", k: "gold" });
+            if (isBestNaa && (!isBest || bestNaa.id !== bestScore.id)) tags.push({ t: "Beste nå-sum", k: "gold" });
+            if (e.disciplined) tags.push({ t: "Disiplinert", k: "good" });
+            if (e.brutal) tags.push({ t: "Brutal", k: "risk" });
+            if (e.oldTrait) tags.push({ t: "Old-trait", k: "risk" });
+            var alder = (e.alder === null || typeof e.alder === "undefined") ? "alder ukjent" : fmtNum(e.alder) + " år";
+            var klasse = e.klasse && e.klasse !== "Ingen" ? e.klasse : "ingen klasse";
+            var extra = "";
+            if (e.status !== "Aktiv") {
+              extra += " · " + fmtDate(e.archivedAt);
+              if (e.gameWeek) extra += " · spilluke " + escapeHtml(String(e.gameWeek));
+              if (e.status === "Solgt" && e.salePrice !== null && isFinite(e.salePrice)) extra += " · " + fmtGold(e.salePrice);
+              if (e.note) extra += " · " + escapeHtml(e.note);
+            }
+            var actions = "";
+            if (e.status !== "Aktiv") {
+              actions = '<div class="edit-actions">' +
+                '<button type="button" data-restore="' + e.id + '">Angre – tilbake til stallen</button>' +
+                '<button type="button" class="danger small" data-purge="' + e.id + '">Slett for godt</button>' +
+                "</div>";
+            }
+            html += '<article class="hcard' + (isBest ? " best" : "") + '">' +
+              '<div class="rhead"><span class="rname"><span class="rplace">' + (i + 1) + ".</span> " + escapeHtml(e.navn) + "</span>" +
+              "<strong>" + fmtScore(e.score) + "</strong></div>" +
+              '<div class="tags">' + tagsHtml(tags) + "</div>" +
+              '<p class="hmeta">' + escapeHtml(klasse) + " · " + alder +
+              " · Nå-sum " + fmtNum(e.naa) + " · Beste nå-sum " + fmtNum(e.peakNaa) +
+              " · Tak " + fmtNum(e.tak) + extra + "</p>" +
+              actions + "</article>";
+          }
+          listEl.innerHTML = html;
+        }
+      }
+      var filters = document.querySelectorAll("[data-hist-filter]");
+      for (i = 0; i < filters.length; i++) {
+        filters[i].setAttribute("aria-pressed", filters[i].getAttribute("data-hist-filter") === (state.historyFilter || "alle") ? "true" : "false");
+      }
+      var sorts = document.querySelectorAll("[data-hist-sort]");
+      for (i = 0; i < sorts.length; i++) {
+        sorts[i].setAttribute("aria-pressed", sorts[i].getAttribute("data-hist-sort") === (state.historySort || "score") ? "true" : "false");
+      }
+    }
+
+    function confirmDie(id) {
+      var gl = findGl(id);
+      var name = gl && gl.navn ? gl.navn : "denne gladiatoren";
+      askForm({
+        message: "Registrere " + name + " som død? Han flyttes til historikken.",
+        okLabel: "Død",
+        fields: [
+          { name: "note", label: "Merknad (valgfritt, f.eks. hvem som drepte ham)", type: "text", placeholder: "F.eks. Titus Ferox" },
+          { name: "gameWeek", label: "Spilluke (valgfritt)", type: "number", inputmode: "numeric", min: "1", placeholder: "—" }
+        ]
+      }).then(function (res) {
+        if (!res.ok) return;
+        archiveAs(id, "Død", { note: res.values.note, gameWeek: res.values.gameWeek });
+        toast(name + " er registrert som død.");
+        setTab("historikk");
+        save();
+        render();
+      });
+    }
+
+    function confirmSell(id) {
+      var gl = findGl(id);
+      var name = gl && gl.navn ? gl.navn : "denne gladiatoren";
+      askForm({
+        message: "Registrere " + name + " som solgt? Han flyttes til historikken.",
+        okLabel: "Solgt",
+        fields: [
+          { name: "salePrice", label: "Salgspris i gull (valgfritt)", type: "number", inputmode: "numeric", min: "0", placeholder: "—" },
+          { name: "gameWeek", label: "Spilluke (valgfritt)", type: "number", inputmode: "numeric", min: "1", placeholder: "—" }
+        ]
+      }).then(function (res) {
+        if (!res.ok) return;
+        archiveAs(id, "Solgt", { salePrice: res.values.salePrice, gameWeek: res.values.gameWeek, note: "" });
+        toast(name + " er registrert som solgt.");
+        setTab("historikk");
+        save();
+        render();
+      });
     }
 
     function onEditorChange(e) {
@@ -1272,6 +1805,7 @@
         return;
       } else if (field === "oldTrait") gl.oldTrait = t.checked;
       else if (field === "disciplined") gl.disciplined = t.checked;
+      else if (field === "brutal") gl.brutal = t.checked;
       else if (t.getAttribute("data-stat")) {
         var st = t.getAttribute("data-stat");
         var val = t.value === "" ? 0 : num(t.value, 0);
@@ -1287,6 +1821,7 @@
       } else {
         return;
       }
+      touchPeak(gl);
       refreshViews(true);
       if (field === "navn") {
         var card = t.closest ? t.closest(".g-edit") : null;
@@ -1318,11 +1853,66 @@
           renderEditor();
           return;
         }
+        if (t.getAttribute("data-tab")) {
+          setTab(t.getAttribute("data-tab"));
+          save();
+          return;
+        }
+        if (t.getAttribute("data-hist-filter")) {
+          state.historyFilter = t.getAttribute("data-hist-filter");
+          save();
+          renderHistory();
+          return;
+        }
+        if (t.getAttribute("data-hist-sort")) {
+          state.historySort = t.getAttribute("data-hist-sort");
+          save();
+          renderHistory();
+          return;
+        }
+        if (t.getAttribute("data-die")) {
+          confirmDie(t.getAttribute("data-die"));
+          return;
+        }
+        if (t.getAttribute("data-sell")) {
+          confirmSell(t.getAttribute("data-sell"));
+          return;
+        }
+        if (t.getAttribute("data-restore")) {
+          var rid = t.getAttribute("data-restore");
+          var rec = null;
+          var ri;
+          for (ri = 0; ri < state.archive.length; ri++) if (state.archive[ri].id === rid) rec = state.archive[ri];
+          var rname = rec && rec.navn ? rec.navn : "gladiatoren";
+          askConfirm("Flytte " + rname + " tilbake til den aktive stallen?", "Angre").then(function (ok) {
+            if (!ok) return;
+            restoreArchived(rid);
+            toast(rname + " er tilbake i stallen.");
+            setTab("rediger");
+            save();
+            render();
+          });
+          return;
+        }
+        if (t.getAttribute("data-purge")) {
+          var pid = t.getAttribute("data-purge");
+          var prec = null;
+          var pi;
+          for (pi = 0; pi < state.archive.length; pi++) if (state.archive[pi].id === pid) prec = state.archive[pi];
+          var pname = prec && prec.navn ? prec.navn : "gladiatoren";
+          askConfirm("Slette " + pname + " for godt fra historikken? Dette kan ikke angres.", "Slett for godt").then(function (ok) {
+            if (!ok) return;
+            purgeArchived(pid);
+            toast(pname + " er slettet fra historikken.");
+            render();
+          });
+          return;
+        }
         if (t.getAttribute("data-delete")) {
           var id = t.getAttribute("data-delete");
           var gl = findGl(id);
           var name = gl && gl.navn ? gl.navn : "denne gladiatoren";
-          askConfirm("Slette " + name + "?", "Slett").then(function (ok) {
+          askConfirm("Slette " + name + " uten å legge ham i historikken?", "Slett").then(function (ok) {
             if (!ok) return;
             if (state.editingId === id) state.editingId = null;
             state.gladiators = state.gladiators.filter(function (x) { return x.id !== id; });
@@ -1410,12 +2000,13 @@
 
     function importFromText(raw) {
       var data = JSON.parse(String(raw));
-      var list = normalizeImport(data);
-      state.gladiators = list;
+      applySave(data, true);
       save();
       render();
-      toast("Importerte " + list.length + " gladiator" + (list.length === 1 ? "" : "er") + ".");
-      return list.length;
+      var n = state.gladiators.length;
+      var a = state.archive.length;
+      toast("Importerte " + n + " aktive og " + a + " i historikken.");
+      return n;
     }
 
     function importJsonFile(file) {
@@ -1436,6 +2027,8 @@
       askConfirm("Dette overskriver stallen din med eksempeldataene. Fortsette?", "Tilbakestill").then(function (ok) {
         if (!ok) return;
         state.gladiators = exampleGladiators();
+        state.archive = exampleArchive();
+        state.editingId = null;
         save();
         render();
         toast("Tilbakestilt til eksempelstall.");
@@ -1459,6 +2052,7 @@
         klasse: document.getElementById("add-klasse").value || "Ingen",
         oldTrait: document.getElementById("add-old").checked,
         disciplined: document.getElementById("add-disciplined").checked,
+        brutal: document.getElementById("add-brutal").checked,
         stats: stats
       };
     }
@@ -1476,6 +2070,7 @@
 
     function addFromForm() {
       var gl = readAddForm();
+      touchPeak(gl);
       state.gladiators.push(gl);
       save();
       render();
@@ -1567,7 +2162,16 @@
       trainingAdvice: trainingAdvice,
       effectiveClass: effectiveClass,
       setChosenClass: setChosenClass,
-      nudgeStat: nudgeStat
+      nudgeStat: nudgeStat,
+      setTab: setTab,
+      hallEntries: hallEntries,
+      archiveAs: archiveAs,
+      restoreArchived: restoreArchived,
+      purgeArchived: purgeArchived,
+      exampleArchive: exampleArchive,
+      normalizeSave: normalizeSave,
+      confirmDie: confirmDie,
+      confirmSell: confirmSell
     };
 
     probeStorage();
