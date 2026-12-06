@@ -133,6 +133,17 @@
     .later { color: var(--amber); }
     .never { color: var(--crimson); }
     .est { font-size: .75rem; color: var(--amber); }
+    .lag-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 720px) { .lag-grid { grid-template-columns: 1fr 1fr; } }
+    .lcard {
+      background: var(--bg-elev-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .lcard h3 { margin: 0 0 4px; font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+    .lcard .lclass { color: var(--gold); font-weight: 700; }
+    .lcard .lwhy { margin: 0; color: var(--muted); font-size: .88rem; }
+    .lcard .lmeta { margin: 0 0 6px; color: var(--muted); font-size: .82rem; }
+    .tag.lock { color: #d4e8c4; border-color: #4a6a38; background: #1c2a16; }
+    #lagforslag-sec { margin-top: 8px; }
     .editor-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .editor-head h2 { margin: 0; }
     .add-form, .g-edit {
@@ -344,15 +355,22 @@
             <li>Disiplinert vises i merknaden, men påvirker ikke poengene.</li>
             <li>Ved lik score vinner høyere tak, deretter yngre alder, deretter navn.</li>
           </ul>
-          <p>Klassenes poeng er ⚠️ estimat ut fra makstak, ikke en fasit fra spillet. Kravene for å låse opp klasse (10 i én stat) er bekreftet fra spillskjermen.</p>
-          <p><strong>Tren mest på:</strong> først hovedstaten for valgt klasse (eller beste forslag hvis klassen er Ingen), så støttestats etter klassevekting og hvor mye som er igjen til tak. Stats som allerede er på tak hoppes over. For Carnifex vises neste milepæl ved 15 styrke (Unstoppable Swing) og 25 (Shield Breaker). Støttevektingen er ⚠️ estimat.</p>
+          <p>Klassenes poeng er ⚠️ estimat, ikke en fasit fra spillet. Passformen styres først og fremst av klassens hovedstat (Murmillo vitalitet, Dimachaerus smidighet, Hoplomachus intelligens, Retiarius karisma, Carnifex styrke, Ferox utholdenhet), målt mot gladiatorens egne øvrige tak – det er den statten som skiller seg ut som avgjør, ikke bare høye tall over hele linjen. Støttestats teller omtrent likt mellom klassene, så poengene kan sammenlignes. Dimachaerus får et lite klassepluss fordi klassen er sterk i praksis (fart, mange treff, unnvikelse/kontring). Retiarius får et lite trekk for 1v1. Shield Breaker (Carnifex ved minst 25 styrke i tak) brukes bare som tiebreak og gir et lite tillegg (+2). Kravene for å låse opp klasse (10 i én stat) er bekreftet fra spillskjermen.</p>
+          <p><strong>Lagforslag:</strong> én klasse til hver aktive gladiator, slik at stallen blir mer variert. Vi tar sikte på høy samlet passform, med et mykt tak på to av samme klasse, og gjerne minst én Murmillo som tank. En klasse du har valgt selv, blir låst og endres ikke. Dette er ⚠️ estimat.</p>
+          <p><strong>Tren mest på:</strong> først hovedstaten for valgt klasse (eller lagforslaget hvis klassen er Ingen), så støttestats etter hvor mye som er igjen til tak. Stats som allerede er på tak hoppes over. For Carnifex vises neste milepæl ved 15 styrke (Unstoppable Swing) og 25 (Shield Breaker). Rådene er ⚠️ estimat.</p>
         </div>
       </details>
     </section>
 
+    <section id="lagforslag-sec" aria-labelledby="lagforslag-title">
+      <h2 id="lagforslag-title">Lagforslag <span class="est">⚠️ estimat</span></h2>
+      <p class="lede">Ett klasseforslag til hver, slik at stallen blir mer variert. Maks to av samme klasse som mykt tak, og minst én Murmillo som tank hvis det lar seg gjøre. En klasse du har valgt i Rediger, er låst og overstyres ikke.</p>
+      <div id="lagforslag"></div>
+    </section>
+
     <section aria-labelledby="klasser-title">
       <h2 id="klasser-title">Klasse og trening</h2>
-      <p class="lede">Valgt klasse og «Tren mest på» for hver gladiator. Vekting og støttestats er <span class="est">⚠️ estimat</span>. Gå til Rediger for å endre tall, klasse, eller registrere død og salg.</p>
+      <p class="lede">Valgt klasse, topp 3 og «Tren mest på» for hver gladiator. Passform og støttestats er <span class="est">⚠️ estimat</span>. Gå til Rediger for å endre tall, klasse, eller registrere død og salg.</p>
       <div class="class-grid" id="class-grid"></div>
     </section>
     </div>
@@ -475,43 +493,50 @@
         kravStat: "vit",
         kravNavn: "Vitalitet",
         reason: "Høy vitalitet – tank med skjold, +25 % maks-HP og +10 % blokk.",
-        weights: { vit: 3, str: 1, end: 1 }
+        weights: { vit: 5, str: 1, end: 1 }
       },
       Dimachaerus: {
         kravStat: "agi",
         kravNavn: "Smidighet",
-        reason: "Høy smidighet – dodge-kontring og dobbelt slag.",
-        weights: { agi: 3, str: 1.5, end: 1 }
+        reason: "Høy smidighet – dodge-kontring og dobbelt slag. Sterk i praksis (fart, mange treff, unnvikelse/kontring).",
+        weights: { agi: 5, str: 1, end: 1 }
       },
       Hoplomachus: {
         kravStat: "int",
         kravNavn: "Intelligens",
         reason: "Høy intelligens – spyd med 1,4× rekkevidde.",
-        weights: { int: 3, agi: 1, end: 1 }
+        weights: { int: 5, agi: 1, end: 1 }
       },
       Retiarius: {
         kravStat: "cha",
         kravNavn: "Karisma",
         reason: "Høy karisma – nett/trefork, 1,2× rekkevidde og +10 % dodge.",
-        weights: { cha: 3, agi: 1.5, int: 0.5 }
+        weights: { cha: 5, agi: 1, int: 1 }
       },
       Carnifex: {
         kravStat: "str",
         kravNavn: "Styrke",
         reason: "Høy styrke – +25 % skade med tohåndsvåpen.",
-        weights: { str: 3, vit: 1, end: 1 }
+        weights: { str: 5, vit: 1, end: 1 }
       },
       Ferox: {
         kravStat: "end",
         kravNavn: "Utholdenhet",
         reason: "Høy utholdenhet – kjemper uten våpen og tapper energi.",
-        weights: { end: 3, agi: 1, str: 1 }
+        weights: { end: 5, agi: 1, str: 1 }
       }
     };
     var AGE_PENALTY = { mild: 5, larger: 10, big: 15 };
     var OLD_PENALTY = 20;
     var CURRENT_WEIGHT = 0.15;
-    var SHIELD_BREAKER_BONUS = 8;
+    var KEY_FIT_WEIGHT = 5;
+    var SUPPORT_FIT_WEIGHT = 1;
+    var DIMACHAERUS_BONUS = 2;
+    var RETIARIUS_PENALTY = 1;
+    var SHIELD_BREAKER_BONUS = 2;
+    var TEAM_CLASS_CAP = 2;
+    var TEAM_CAP_PENALTY = 25;
+    var TEAM_NO_TANK_PENALTY = 12;
 
     var memoryStore = {};
     var storageOk = false;
@@ -646,15 +671,73 @@
       return sumMaks(gl) + CURRENT_WEIGHT * sumNaa(gl) - agePenalty(gl.alder) - (gl.oldTrait ? OLD_PENALTY : 0);
     }
 
+    function classNames() {
+      var names = [];
+      var name;
+      for (name in CLASS_META) {
+        if (CLASS_META.hasOwnProperty(name)) names.push(name);
+      }
+      return names;
+    }
+
+    function isChosenClass(gl) {
+      return !!(gl.klasse && gl.klasse !== "Ingen" && CLASS_META[gl.klasse]);
+    }
+
+    function avgMaks(gl) {
+      return sumMaks(gl) / STATS.length;
+    }
+
+    function copyMap(m) {
+      var o = {};
+      var k;
+      for (k in m) if (m.hasOwnProperty(k)) o[k] = m[k];
+      return o;
+    }
+
     function classFitScore(gl, className) {
       var meta = CLASS_META[className];
-      var score = 0;
+      var avg = avgMaks(gl);
+      var key = meta.kravStat;
+      var score = KEY_FIT_WEIGHT * (num(gl.stats[key].maks, 0) - avg);
       var k;
       for (k in meta.weights) {
-        if (meta.weights.hasOwnProperty(k)) score += num(gl.stats[k].maks, 0) * meta.weights[k];
+        if (meta.weights.hasOwnProperty(k) && k !== key) {
+          score += SUPPORT_FIT_WEIGHT * (num(gl.stats[k].maks, 0) - avg);
+        }
       }
-      if (className === "Carnifex" && num(gl.stats.str.maks, 0) >= 25) score += SHIELD_BREAKER_BONUS;
+      if (className === "Dimachaerus") score += DIMACHAERUS_BONUS;
+      if (className === "Retiarius") score -= RETIARIUS_PENALTY;
       return score;
+    }
+
+    function classFitTiebreak(gl, className) {
+      if (className === "Carnifex" && num(gl.stats.str.maks, 0) >= 25) return SHIELD_BREAKER_BONUS;
+      return 0;
+    }
+
+    function compareClassFit(gl, a, b) {
+      var sa = classFitScore(gl, a);
+      var sb = classFitScore(gl, b);
+      if (sb !== sa) return sb - sa;
+      var ta = classFitTiebreak(gl, a);
+      var tb = classFitTiebreak(gl, b);
+      if (tb !== ta) return tb - ta;
+      return a.localeCompare(b, "nb");
+    }
+
+    function classFitWhy(gl, className) {
+      var meta = CLASS_META[className];
+      var avg = avgMaks(gl);
+      var keyMaks = num(gl.stats[meta.kravStat].maks, 0);
+      var bits = "Hovedstaten " + meta.kravNavn.toLowerCase() + " (tak " + fmtNum(keyMaks) + ") mot snittet ditt (" + fmtScore(avg) + ").";
+      if (className === "Dimachaerus") {
+        bits += " Dimachaerus er sterkt i praksis (fart, mange treff, unnvikelse/kontring).";
+      }
+      if (className === "Retiarius") {
+        bits += " Lite trekk for 1v1.";
+      }
+      return bits;
     }
 
     function classRequirement(gl, className) {
@@ -680,28 +763,243 @@
 
     function topClasses(gl, n) {
       n = n || 3;
-      var names = [];
-      var name;
-      for (name in CLASS_META) {
-        if (CLASS_META.hasOwnProperty(name)) names.push(name);
-      }
-      names.sort(function (a, b) {
-        var sa = classFitScore(gl, a);
-        var sb = classFitScore(gl, b);
-        if (sb !== sa) return sb - sa;
-        return a.localeCompare(b, "nb");
-      });
+      var names = classNames();
+      names.sort(function (a, b) { return compareClassFit(gl, a, b); });
       var out = [];
       var i;
       for (i = 0; i < names.length && i < n; i++) {
+        var fitWhy = classFitWhy(gl, names[i]);
+        if (names[i] === "Carnifex" && classFitTiebreak(gl, names[i])) {
+          var tied = false;
+          var j;
+          for (j = 0; j < names.length; j++) {
+            if (names[j] !== names[i] && classFitScore(gl, names[j]) === classFitScore(gl, names[i])) tied = true;
+          }
+          if (tied) fitWhy += " Shield Breaker avgjør ved poenglikhet.";
+        }
         out.push({
           name: names[i],
           score: classFitScore(gl, names[i]),
           requirement: classRequirement(gl, names[i]),
-          reason: classReason(gl, names[i])
+          reason: classReason(gl, names[i]),
+          fitWhy: fitWhy
         });
       }
       return out;
+    }
+
+    function teamAssignmentScore(gladiators, assign) {
+      var total = 0;
+      var counts = {};
+      var names = classNames();
+      var i, cls, gl;
+      for (i = 0; i < names.length; i++) counts[names[i]] = 0;
+      for (i = 0; i < gladiators.length; i++) {
+        gl = gladiators[i];
+        cls = assign[gl.id];
+        if (!cls || !CLASS_META[cls]) continue;
+        total += classFitScore(gl, cls);
+        counts[cls] += 1;
+      }
+      for (i = 0; i < names.length; i++) {
+        if (counts[names[i]] > TEAM_CLASS_CAP) {
+          total -= TEAM_CAP_PENALTY * (counts[names[i]] - TEAM_CLASS_CAP);
+        }
+      }
+      if (gladiators.length && counts.Murmillo === 0) total -= TEAM_NO_TANK_PENALTY;
+      return total;
+    }
+
+    function assignmentKey(gladiators, assign) {
+      var rows = gladiators.slice().sort(function (a, b) {
+        var c = String(a.navn || "").localeCompare(String(b.navn || ""), "nb");
+        if (c) return c;
+        return String(a.id).localeCompare(String(b.id));
+      });
+      var parts = [];
+      var i;
+      for (i = 0; i < rows.length; i++) parts.push((rows[i].navn || "") + ":" + (assign[rows[i].id] || ""));
+      return parts.join("|");
+    }
+
+    function preferAssignment(gladiators, a, b, scoreA, scoreB) {
+      if (scoreA !== scoreB) return scoreA > scoreB;
+      if (!b) return true;
+      return assignmentKey(gladiators, a) < assignmentKey(gladiators, b);
+    }
+
+    function greedyTeamAssign(gladiators, free, baseAssign) {
+      var names = classNames();
+      var assign = copyMap(baseAssign);
+      var remaining = free.slice();
+      var guard = 0;
+      while (remaining.length && guard < 200) {
+        guard += 1;
+        var bestI = 0;
+        var bestCls = names[0];
+        var bestGap = -Infinity;
+        var bestFit = -Infinity;
+        var i, j, gl, cls, fit, second, gap, counts, k;
+        for (i = 0; i < remaining.length; i++) {
+          gl = remaining[i];
+          counts = {};
+          for (k = 0; k < gladiators.length; k++) {
+            cls = assign[gladiators[k].id];
+            if (cls) counts[cls] = (counts[cls] || 0) + 1;
+          }
+          var options = [];
+          for (j = 0; j < names.length; j++) {
+            cls = names[j];
+            fit = classFitScore(gl, cls);
+            if ((counts[cls] || 0) >= TEAM_CLASS_CAP) fit -= TEAM_CAP_PENALTY;
+            options.push({ cls: cls, fit: fit });
+          }
+          options.sort(function (a, b) {
+            if (b.fit !== a.fit) return b.fit - a.fit;
+            return a.cls.localeCompare(b.cls, "nb");
+          });
+          second = options.length > 1 ? options[1].fit : options[0].fit;
+          gap = options[0].fit - second;
+          if (gap > bestGap || (gap === bestGap && options[0].fit > bestFit) || (gap === bestGap && options[0].fit === bestFit && gl.navn.localeCompare(remaining[bestI].navn, "nb") < 0)) {
+            bestGap = gap;
+            bestFit = options[0].fit;
+            bestI = i;
+            bestCls = options[0].cls;
+          }
+        }
+        assign[remaining[bestI].id] = bestCls;
+        remaining.splice(bestI, 1);
+      }
+      var improved = true;
+      var rounds = 0;
+      while (improved && rounds < 30) {
+        improved = false;
+        rounds += 1;
+        var score = teamAssignmentScore(gladiators, assign);
+        var a, b, tmp, sc, ci, glA, glB;
+        for (a = 0; a < free.length; a++) {
+          glA = free[a];
+          for (ci = 0; ci < names.length; ci++) {
+            if (assign[glA.id] === names[ci]) continue;
+            tmp = copyMap(assign);
+            tmp[glA.id] = names[ci];
+            sc = teamAssignmentScore(gladiators, tmp);
+            if (preferAssignment(gladiators, tmp, assign, sc, score)) {
+              assign = tmp;
+              score = sc;
+              improved = true;
+            }
+          }
+          for (b = a + 1; b < free.length; b++) {
+            glB = free[b];
+            if (assign[glA.id] === assign[glB.id]) continue;
+            tmp = copyMap(assign);
+            tmp[glA.id] = assign[glB.id];
+            tmp[glB.id] = assign[glA.id];
+            sc = teamAssignmentScore(gladiators, tmp);
+            if (preferAssignment(gladiators, tmp, assign, sc, score)) {
+              assign = tmp;
+              score = sc;
+              improved = true;
+            }
+          }
+        }
+      }
+      return assign;
+    }
+
+    function lagForslag(gladiators) {
+      gladiators = gladiators || state.gladiators;
+      var baseAssign = {};
+      var free = [];
+      var i, gl;
+      for (i = 0; i < gladiators.length; i++) {
+        gl = gladiators[i];
+        if (isChosenClass(gl)) baseAssign[gl.id] = gl.klasse;
+        else free.push(gl);
+      }
+      free.sort(function (a, b) {
+        var c = String(a.navn || "").localeCompare(String(b.navn || ""), "nb");
+        if (c) return c;
+        return String(a.id).localeCompare(String(b.id));
+      });
+      var names = classNames();
+      var bestAssign = null;
+      var bestScore = -Infinity;
+      if (free.length <= 7) {
+        function search(idx, assign) {
+          var sc, ci, cls;
+          if (idx >= free.length) {
+            sc = teamAssignmentScore(gladiators, assign);
+            if (preferAssignment(gladiators, assign, bestAssign, sc, bestScore)) {
+              bestScore = sc;
+              bestAssign = copyMap(assign);
+            }
+            return;
+          }
+          for (ci = 0; ci < names.length; ci++) {
+            cls = names[ci];
+            assign[free[idx].id] = cls;
+            search(idx + 1, assign);
+          }
+          delete assign[free[idx].id];
+        }
+        search(0, copyMap(baseAssign));
+      } else {
+        bestAssign = greedyTeamAssign(gladiators, free, baseAssign);
+      }
+      if (!bestAssign) bestAssign = copyMap(baseAssign);
+
+      var byId = {};
+      var rankedRows = ranked(gladiators);
+      var out = [];
+      for (i = 0; i < gladiators.length; i++) {
+        gl = gladiators[i];
+        var clsName = bestAssign[gl.id] || (topClasses(gl, 1)[0] && topClasses(gl, 1)[0].name);
+        var tops = topClasses(gl, 3);
+        var bestName = tops.length ? tops[0].name : clsName;
+        var locked = isChosenClass(gl);
+        var counts = {};
+        var j;
+        for (j = 0; j < gladiators.length; j++) {
+          var c2 = bestAssign[gladiators[j].id];
+          if (c2) counts[c2] = (counts[c2] || 0) + 1;
+        }
+        var why = lagForslagWhy(gl, clsName, bestName, locked, counts);
+        var rec = {
+          gl: gl,
+          className: clsName,
+          locked: locked,
+          individualBest: bestName,
+          score: clsName ? classFitScore(gl, clsName) : 0,
+          why: why
+        };
+        byId[gl.id] = rec;
+      }
+      for (i = 0; i < rankedRows.length; i++) out.push(byId[rankedRows[i].gl.id]);
+      return out;
+    }
+
+    function lagForslagWhy(gl, clsName, bestName, locked, counts) {
+      var meta = CLASS_META[clsName];
+      var rel = meta ? classFitWhy(gl, clsName) : "";
+      if (locked) {
+        if (clsName === bestName) {
+          return "Låst til " + clsName + ", som du har valgt. " + rel;
+        }
+        return "Låst til " + clsName + ", som du har valgt. Individuelt passer " + bestName + " bedre, men valget ditt overstyrer.";
+      }
+      if (clsName === bestName) {
+        return clsName + " passer best. " + rel;
+      }
+      if (clsName === "Murmillo" && bestName !== "Murmillo") {
+        return "Murmillo som tank, så stallen har minst én. Individuelt passer " + bestName + " bedre.";
+      }
+      var n = counts[bestName] || 0;
+      if (n >= TEAM_CLASS_CAP) {
+        return clsName + " for lagbalanse (maks " + TEAM_CLASS_CAP + " av samme klasse). Individuelt passer " + bestName + " bedre, men den plassen er tatt.";
+      }
+      return clsName + " for lagbalanse. Individuelt passer " + bestName + " bedre.";
     }
 
 
@@ -712,11 +1010,18 @@
     }
 
     function effectiveClass(gl) {
-      if (gl.klasse && gl.klasse !== "Ingen" && CLASS_META[gl.klasse]) {
-        return { name: gl.klasse, fromSuggestion: false };
+      if (isChosenClass(gl)) {
+        return { name: gl.klasse, fromSuggestion: false, fromTeam: false };
+      }
+      var team = lagForslag(state.gladiators);
+      var i;
+      for (i = 0; i < team.length; i++) {
+        if (team[i].gl.id === gl.id && team[i].className) {
+          return { name: team[i].className, fromSuggestion: true, fromTeam: true };
+        }
       }
       var tops = topClasses(gl, 1);
-      if (tops.length) return { name: tops[0].name, fromSuggestion: true };
+      if (tops.length) return { name: tops[0].name, fromSuggestion: true, fromTeam: false };
       return null;
     }
 
@@ -752,7 +1057,9 @@
         if (req.status === "never") out.warnings.push(req.text);
       }
       if (eff.fromSuggestion) {
-        out.note = "Ingen klasse valgt – råd ut fra beste forslag (" + eff.name + ").";
+        out.note = eff.fromTeam
+          ? "Ingen klasse valgt – råd ut fra lagforslag (" + eff.name + ")."
+          : "Ingen klasse valgt – råd ut fra beste forslag (" + eff.name + ").";
       }
 
       function roomOf(statKey) {
@@ -1366,6 +1673,7 @@
       setTab(state.tab);
       renderBalance();
       renderRank();
+      renderLagForslag();
       renderClasses();
       renderEditor();
       renderHistory();
@@ -1408,6 +1716,42 @@
       }
       var note = "<p class=\"note\">Class Day (fra 30 prestisje) lar bare én klasse kjempe, med tredobbel belønning i gull, prestisje og XP. Derfor lønner det seg å ha litt variasjon i stallen.</p>";
       document.getElementById("lagbalanse").innerHTML = '<div class="balance">' + chips + "</div>" + hintHtml + note;
+    }
+
+    function renderLagForslag() {
+      var root = document.getElementById("lagforslag");
+      if (!root) return;
+      if (!state.gladiators.length) {
+        root.innerHTML = "<p class=\"lede\">Ingen gladiatorer i stallen.</p>";
+        return;
+      }
+      var list = lagForslag(state.gladiators);
+      var counts = {};
+      var i, k, rec;
+      var fight = ["Murmillo", "Dimachaerus", "Hoplomachus", "Retiarius", "Carnifex", "Ferox"];
+      for (i = 0; i < fight.length; i++) counts[fight[i]] = 0;
+      for (i = 0; i < list.length; i++) {
+        k = list[i].className;
+        if (counts.hasOwnProperty(k)) counts[k] += 1;
+      }
+      var chips = '<div class="balance">';
+      for (i = 0; i < fight.length; i++) {
+        k = fight[i];
+        chips += '<span class="chip">' + escapeHtml(k) + " <strong>" + counts[k] + "</strong></span>";
+      }
+      chips += "</div>";
+      var html = chips + '<div class="lag-grid">';
+      for (i = 0; i < list.length; i++) {
+        rec = list[i];
+        var lock = rec.locked ? '<span class="tag lock">Låst</span>' : "";
+        html += '<article class="lcard" data-lag="' + rec.gl.id + '">' +
+          "<h3>" + escapeHtml(rec.gl.navn) + " · <span class=\"lclass\">" + escapeHtml(rec.className) + "</span> " + lock + "</h3>" +
+          '<p class="lmeta">passform ' + fmtScore(rec.score) + ' <span class="est">⚠️ estimat</span></p>' +
+          '<p class="lwhy">' + escapeHtml(rec.why) + "</p>" +
+          "</article>";
+      }
+      html += "</div>";
+      root.innerHTML = html;
     }
 
     function renderRank() {
@@ -1480,7 +1824,7 @@
           rowsHtml += '<div class="klass-row' + (valgt ? " valgt" : "") + '">' +
             '<div class="title"><span class="name">' + (j + 1) + ". " + escapeHtml(c.name) + (valgt ? " · valgt" : "") + "</span>" +
             '<span class="score">poeng ' + fmtScore(c.score) + ' <span class="est">⚠️ estimat</span></span></div>' +
-            "<p>" + escapeHtml(c.reason) + "</p>" +
+            "<p>" + escapeHtml(c.reason) + " " + escapeHtml(c.fitWhy || "") + "</p>" +
             '<p class="' + reqClass(req.status) + '">' + escapeHtml(req.text) + "</p>" +
             "</div>";
         }
@@ -2171,7 +2515,16 @@
       exampleArchive: exampleArchive,
       normalizeSave: normalizeSave,
       confirmDie: confirmDie,
-      confirmSell: confirmSell
+      confirmSell: confirmSell,
+      lagForslag: lagForslag,
+      classFitWhy: classFitWhy,
+      compareClassFit: compareClassFit,
+      isChosenClass: isChosenClass,
+      KEY_FIT_WEIGHT: KEY_FIT_WEIGHT,
+      DIMACHAERUS_BONUS: DIMACHAERUS_BONUS,
+      RETIARIUS_PENALTY: RETIARIUS_PENALTY,
+      SHIELD_BREAKER_BONUS: SHIELD_BREAKER_BONUS,
+      TEAM_CLASS_CAP: TEAM_CLASS_CAP
     };
 
     probeStorage();
