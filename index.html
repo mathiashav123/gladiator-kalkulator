@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#12110f">
+  <meta name="description" content="Stallkalkulator for Gladiator Command: rangering etter tak og topp 3 klasseforslag.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title>Stallkalkulator – Gladiator Command</title>
+  <style>
+    :root {
+      --bg: #12110f;
+      --bg-elev: #1b1a17;
+      --bg-elev-2: #25231e;
+      --border: #3c3930;
+      --text: #eeeae0;
+      --muted: #9c9688;
+      --gold: #d4a657;
+      --gold-dim: #8a6d38;
+      --crimson: #c45c4a;
+      --green: #8fba6e;
+      --amber: #d59a4a;
+      --input: #0e0d0b;
+      --radius: 12px;
+      --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.28);
+      --font: "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+      --tap: 44px;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.45; }
+    body { min-height: 100vh; min-height: 100dvh; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 14px 56px; padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+    header.app {
+      display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    header.app h1 { margin: 0 0 4px; font-size: 1.4rem; font-weight: 700; letter-spacing: .02em; color: var(--gold); }
+    header.app .sub { margin: 0; color: var(--muted); font-size: .92rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+    @media (min-width: 720px) { .actions { width: auto; max-width: 28rem; } }
+    button, .btn {
+      appearance: none; -webkit-appearance: none;
+      border: 1px solid var(--border); background: var(--bg-elev-2); color: var(--text);
+      border-radius: 10px; padding: 10px 14px; font: inherit; font-size: 1rem;
+      cursor: pointer; min-height: var(--tap); line-height: 1.2;
+    }
+    .actions button { flex: 1 1 auto; }
+    button:hover, .btn:hover { border-color: var(--gold-dim); background: #2c2a24; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--gold); outline-offset: 2px;
+    }
+    button.primary { border-color: var(--gold-dim); background: #3a2f1a; color: #f3e6c4; font-weight: 650; }
+    button.danger { border-color: #6a3a32; color: #edc4bc; }
+    button.danger:hover { border-color: var(--crimson); background: #3a201c; }
+    button.small { padding: 8px 12px; }
+    button:disabled { opacity: .55; cursor: default; }
+    section {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 14px 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    section h2 { margin: 0 0 6px; font-size: 1.1rem; }
+    .lede { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+    .banner {
+      background: #2e2114; border: 1px solid #8a5a28; color: #f0d2a8;
+      border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; font-size: .92rem;
+    }
+    .banner.error { background: #2c1916; border-color: #6a3a32; color: #edc4bc; }
+    .banner[hidden], [hidden] { display: none !important; }
+    .balance { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--bg-elev-2);
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: .88rem;
+    }
+    .chip strong { color: var(--gold); font-weight: 650; }
+    .hints { margin: 0; padding-left: 18px; font-size: .95rem; }
+    .hints li { margin: 4px 0; }
+    .note { margin: 10px 0 0; color: var(--muted); font-size: .88rem; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px 8px; }
+    table.rank { width: 100%; border-collapse: collapse; min-width: 640px; font-size: .92rem; }
+    table.rank th, table.rank td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; white-space: nowrap; }
+    table.rank th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+    table.rank td.merknad, table.rank th.merknad { white-space: normal; min-width: 160px; }
+    table.rank tbody tr:nth-child(1) { background: rgba(212,166,87,.08); }
+    table.rank tbody tr:last-child { background: rgba(196,92,74,.08); }
+    table.rank .num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.rank .plass { font-weight: 700; color: var(--gold); width: 2.5rem; }
+    .rank-cards { display: none; flex-direction: column; gap: 8px; }
+    .rcard {
+      background: var(--bg-elev-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .rcard:first-child { border-color: var(--gold-dim); background: #2a2318; }
+    .rcard:last-child { border-color: #6a3a32; }
+    .rcard .rhead { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .rcard .rname { font-weight: 700; font-size: 1.05rem; }
+    .rcard .rplace { color: var(--gold); font-weight: 700; }
+    .rcard .rmeta { margin: 4px 0 8px; color: var(--muted); font-size: .88rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag {
+      display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: .75rem;
+      border: 1px solid var(--border); background: var(--bg-elev-2); color: var(--muted);
+    }
+    .tag.gold { color: #f3e6c4; border-color: var(--gold-dim); background: #3a2f1a; }
+    .tag.risk { color: #f0d2a8; border-color: #8a5a28; background: #2e2114; }
+    .tag.out { color: #edc4bc; border-color: #6a3a32; background: #2c1916; }
+    .tag.good { color: #d4e8c4; border-color: #4a6a38; background: #1c2a16; }
+    details.formula { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+    details.formula summary, details.extra summary { cursor: pointer; color: var(--gold); font-weight: 600; font-size: .95rem; min-height: var(--tap); display: flex; align-items: center; }
+    details.formula .body, details.extra .body { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+    details.formula code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e8d9b0; font-size: .86em; }
+    details.formula ul { margin: 8px 0; padding-left: 18px; }
+    details.extra textarea {
+      width: 100%; min-height: 8rem; margin: 8px 0; background: var(--input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; font: inherit; font-size: 16px;
+    }
+    .class-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 720px) { .class-grid { grid-template-columns: 1fr 1fr; } }
+    .gcard {
+      background: var(--bg-elev-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .gcard h3 { margin: 0 0 2px; font-size: 1.05rem; }
+    .gcard .meta { margin: 0 0 8px; color: var(--muted); font-size: .85rem; }
+    .klass-row { margin: 0 0 8px; padding: 8px 0 0; border-top: 1px solid var(--border); font-size: .92rem; }
+    .klass-row:first-of-type { border-top: none; padding-top: 0; }
+    .klass-row .title { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+    .klass-row .name { font-weight: 700; }
+    .klass-row .score { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+    .klass-row p { margin: 3px 0 0; color: var(--muted); font-size: .85rem; }
+    .ok { color: var(--green); }
+    .later { color: var(--amber); }
+    .never { color: var(--crimson); }
+    .est { font-size: .75rem; color: var(--amber); }
+    .editor-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .editor-head h2 { margin: 0; }
+    .add-form, .g-edit {
+      background: var(--bg-elev-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px;
+    }
+    .add-form { border-color: var(--gold-dim); }
+    .add-form h3, .g-edit h3 { margin: 0 0 12px; font-size: 1.02rem; }
+    .fields { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 640px) {
+      .fields.top { grid-template-columns: minmax(8rem, 1.6fr) 7rem minmax(8rem, 1fr); }
+    }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; color: var(--muted); font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 16px; min-height: var(--tap);
+    }
+    input[type="number"] { font-variant-numeric: tabular-nums; }
+    .checks { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 12px; }
+    .check { display: flex; align-items: center; gap: 8px; font-size: 1rem; color: var(--text); min-height: var(--tap); }
+    .check input { width: 28px; height: 28px; min-width: 28px; min-height: 28px; accent-color: var(--gold); flex-shrink: 0; }
+    .stat-table { width: 100%; border-collapse: collapse; }
+    .stat-table th { text-align: left; color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; padding: 0 6px 6px; font-weight: 650; }
+    .stat-table th.num, .stat-table td.num { width: 38%; }
+    .stat-table td { padding: 4px 6px 8px 0; vertical-align: middle; }
+    .stat-table td.slabel { font-weight: 650; padding-right: 8px; font-size: .95rem; }
+    .stat-table input { min-height: var(--tap); }
+    .warn-stat { border-color: var(--crimson) !important; }
+    .edit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .edit-actions button { flex: 1 1 auto; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #2a281f; color: var(--text); border: 1px solid var(--gold-dim);
+      border-radius: 999px; padding: 10px 18px; font-size: .92rem; box-shadow: var(--shadow);
+      opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 30;
+      max-width: calc(100% - 24px); text-align: center;
+    }
+    .toast.show { opacity: 1; }
+    footer { color: var(--muted); font-size: .82rem; text-align: center; margin-top: 8px; }
+    .modal-back {
+      position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 40;
+      display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+    }
+    @media (min-width: 560px) { .modal-back { align-items: center; } }
+    .modal {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 16px; width: 100%; max-width: 22rem; box-shadow: var(--shadow);
+    }
+    .modal p { margin: 0 0 16px; font-size: 1rem; }
+    .modal .edit-actions { margin: 0; }
+    @media (max-width: 699px) {
+      .table-wrap { display: none; }
+      .rank-cards { display: flex; }
+    }
+    noscript .banner { margin: 16px; }
+  </style>
+</head>
+<body>
+  <noscript>
+    <div class="banner error">Denne kalkulatoren trenger JavaScript. Åpne siden i Chrome, Edge, Firefox eller Safari – ikke som en forhåndsvisning av en fil.</div>
+  </noscript>
+  <div class="wrap">
+    <header class="app">
+      <div>
+        <h1>Stallkalkulator</h1>
+        <p class="sub">Gladiator Command · V0.860 · Rangering og klasseforslag</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="btn-export">Last ned JSON</button>
+        <button type="button" id="btn-copy">Kopier JSON</button>
+        <button type="button" id="btn-import">Importer JSON</button>
+        <input type="file" id="import-file" accept="application/json,.json,text/plain" hidden>
+        <button type="button" id="btn-reset" class="danger">Tilbakestill til eksempelstall</button>
+      </div>
+    </header>
+
+    <div id="storage-banner" class="banner" hidden></div>
+    <div id="error-banner" class="banner error" hidden></div>
+
+    <section id="lagbalanse-sec" aria-labelledby="lagbalanse-title">
+      <h2 id="lagbalanse-title">Lagbalanse</h2>
+      <div id="lagbalanse"></div>
+    </section>
+
+    <section aria-labelledby="rangering-title">
+      <h2 id="rangering-title">Rangering</h2>
+      <p class="lede">Fra best til verst. Plass 1 er den du bør bygge mest på, den siste ryker først. Høyt tak veier tyngst.</p>
+      <div class="table-wrap">
+        <table class="rank">
+          <thead>
+            <tr>
+              <th>Plass</th>
+              <th>Navn</th>
+              <th class="num">Nå-sum</th>
+              <th class="num">Tak-sum</th>
+              <th class="num">Gjenstående vekst</th>
+              <th class="num">Alder</th>
+              <th class="num">Poeng</th>
+              <th class="merknad">Merknad</th>
+            </tr>
+          </thead>
+          <tbody id="rank-body"></tbody>
+        </table>
+      </div>
+      <div class="rank-cards" id="rank-cards"></div>
+      <details class="formula">
+        <summary>Hvordan regnes det?</summary>
+        <div class="body">
+          <p>Spillet har ingen offisiell rangering. Formelen er laget for å speile det vi ble enige om: <strong>høyt tak er viktigst</strong>, alder og Old-trait trekker ned, og allerede sterke gladiatorer får en liten bonus så en ferdigutviklet kar ikke havner under en svak, gammel kar med bare litt høyere tak.</p>
+          <p><code>score = tak-sum + 0,15 × nå-sum − aldersstraff − Old-straff</code></p>
+          <ul>
+            <li>Aldersstraff: tom alder eller 29 år og under = 0. 30–31 = 5 (mild). 32–33 = 10 (større). 34+ = 15 (stor).</li>
+            <li>Old-trait avkrysset = ekstra 20 i straff, i tillegg til eventuell aldersstraff.</li>
+            <li>Disiplinert vises i merknaden, men påvirker ikke poengene.</li>
+            <li>Ved lik score vinner høyere tak, deretter yngre alder, deretter navn.</li>
+          </ul>
+          <p>Klassenes poeng er ⚠️ estimat ut fra makstak, ikke en fasit fra spillet. Kravene for å låse opp klasse (10 i én stat) er bekreftet fra spillskjermen.</p>
+        </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="klasser-title">
+      <h2 id="klasser-title">Topp 3 klasser</h2>
+      <p class="lede">Basert på <strong>makstak</strong>. Vektingen av stats er <span class="est">⚠️ estimat</span>. Kravene er bekreftet i spillet.</p>
+      <div class="class-grid" id="class-grid"></div>
+    </section>
+
+    <section aria-labelledby="editor-title">
+      <div class="editor-head">
+        <h2 id="editor-title">Gladiatorer</h2>
+      </div>
+      <p class="lede">Legg til en ny nederst, eller endre tallene etter hvert som de trener. Alt lagres automatisk i nettleseren.</p>
+
+      <div id="editor"></div>
+
+      <form class="add-form" id="add-form" autocomplete="off">
+        <h3>Ny gladiator</h3>
+        <div class="fields top">
+          <label class="field">Navn<input type="text" id="add-navn" name="navn" maxlength="40" placeholder="Navn" autocapitalize="words"></label>
+          <label class="field">Alder<input type="number" id="add-alder" name="alder" inputmode="numeric" min="14" max="80" step="1" placeholder="—"></label>
+          <label class="field">Nåværende klasse
+            <select id="add-klasse" name="klasse">
+              <option value="Ingen" selected>Ingen</option>
+              <option value="Murmillo">Murmillo</option>
+              <option value="Dimachaerus">Dimachaerus</option>
+              <option value="Hoplomachus">Hoplomachus</option>
+              <option value="Retiarius">Retiarius</option>
+              <option value="Carnifex">Carnifex</option>
+              <option value="Ferox">Ferox</option>
+            </select>
+          </label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="add-old"> Old-trait</label>
+          <label class="check"><input type="checkbox" id="add-disciplined"> Disiplinert</label>
+        </div>
+        <table class="stat-table">
+          <thead>
+            <tr><th></th><th class="num">Nå</th><th class="num">Tak</th></tr>
+          </thead>
+          <tbody id="add-stats"></tbody>
+        </table>
+        <div class="edit-actions">
+          <button type="submit" class="primary" id="btn-add">Legg til i stallen</button>
+          <button type="reset" id="btn-add-clear">Tøm skjema</button>
+        </div>
+      </form>
+
+      <details class="extra" id="paste-box">
+        <summary>Lim inn JSON i stedet for å velge fil</summary>
+        <div class="body">
+          <textarea id="paste-json" placeholder='{"version":1,"gladiators":[...]}'></textarea>
+          <button type="button" id="btn-paste" class="primary">Importer innlimt JSON</button>
+        </div>
+      </details>
+    </section>
+
+    <footer>Dataene ligger bare i denne nettleseren. Bruk «Kopier JSON» eller «Last ned JSON» hvis du vil ta en sikkerhetskopi.</footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-back" id="modal-back" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-text">
+      <p id="modal-text"></p>
+      <div class="edit-actions">
+        <button type="button" class="danger" id="modal-ok">OK</button>
+        <button type="button" id="modal-cancel">Avbryt</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    function showErrorBanner(msg) {
+      var el = document.getElementById("error-banner");
+      if (!el) return;
+      el.hidden = false;
+      el.textContent = "Noe gikk galt: " + msg;
+    }
+    window.addEventListener("error", function (e) {
+      showErrorBanner((e && e.message) ? e.message : "ukjent feil");
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      showErrorBanner((e && e.reason) ? String(e.reason) : "ukjent feil");
+    });
+
+    var STORAGE_KEY = "gladiator-kalkulator-v1";
+    var STATS = [
+      { key: "vit", label: "Vitalitet" },
+      { key: "str", label: "Styrke" },
+      { key: "agi", label: "Smidighet" },
+      { key: "int", label: "Intelligens" },
+      { key: "cha", label: "Karisma" },
+      { key: "end", label: "Utholdenhet" }
+    ];
+    var KLASSER = ["Ingen", "Murmillo", "Dimachaerus", "Hoplomachus", "Retiarius", "Carnifex", "Ferox"];
+    var CLASS_META = {
+      Murmillo: {
+        kravStat: "vit",
+        kravNavn: "Vitalitet",
+        reason: "Høy vitalitet – tank med skjold, +25 % maks-HP og +10 % blokk.",
+        weights: { vit: 3, str: 1, end: 1 }
+      },
+      Dimachaerus: {
+        kravStat: "agi",
+        kravNavn: "Smidighet",
+        reason: "Høy smidighet – dodge-kontring og dobbelt slag.",
+        weights: { agi: 3, str: 1.5, end: 1 }
+      },
+      Hoplomachus: {
+        kravStat: "int",
+        kravNavn: "Intelligens",
+        reason: "Høy intelligens – spyd med 1,4× rekkevidde.",
+        weights: { int: 3, agi: 1, end: 1 }
+      },
+      Retiarius: {
+        kravStat: "cha",
+        kravNavn: "Karisma",
+        reason: "Høy karisma – nett/trefork, 1,2× rekkevidde og +10 % dodge.",
+        weights: { cha: 3, agi: 1.5, int: 0.5 }
+      },
+      Carnifex: {
+        kravStat: "str",
+        kravNavn: "Styrke",
+        reason: "Høy styrke – +25 % skade med tohåndsvåpen.",
+        weights: { str: 3, vit: 1, end: 1 }
+      },
+      Ferox: {
+        kravStat: "end",
+        kravNavn: "Utholdenhet",
+        reason: "Høy utholdenhet – kjemper uten våpen og tapper energi.",
+        weights: { end: 3, agi: 1, str: 1 }
+      }
+    };
+    var AGE_PENALTY = { mild: 5, larger: 10, big: 15 };
+    var OLD_PENALTY = 20;
+    var CURRENT_WEIGHT = 0.15;
+    var SHIELD_BREAKER_BONUS = 8;
+
+    var memoryStore = {};
+    var storageOk = false;
+    var storageMode = "memory";
+
+    function probeStorage() {
+      try {
+        var k = "__gk_probe__";
+        localStorage.setItem(k, "1");
+        if (localStorage.getItem(k) !== "1") throw new Error("les feilet");
+        localStorage.removeItem(k);
+        storageOk = true;
+        storageMode = "localStorage";
+        return true;
+      } catch (err) {
+        storageOk = false;
+        storageMode = "memory";
+        return false;
+      }
+    }
+
+    function storageGet(key) {
+      if (storageOk) {
+        try {
+          return localStorage.getItem(key);
+        } catch (err) {
+          storageOk = false;
+          storageMode = "memory";
+        }
+      }
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+    }
+
+    function storageSet(key, val) {
+      if (storageOk) {
+        try {
+          localStorage.setItem(key, val);
+          return true;
+        } catch (err) {
+          storageOk = false;
+          storageMode = "memory";
+        }
+      }
+      memoryStore[key] = val;
+      return false;
+    }
+
+    function exampleGladiators() {
+      return [
+        g("Ilioneus", 19, "Ingen", false, true, [13, 31], [13, 29], [11, 30], [12, 28], [12, 30], [11, 27]),
+        g("Drinius", 18, "Ingen", false, false, [13, 31], [13, 36], [11, 18], [12, 28], [12, 30], [11, 28]),
+        g("Arruntius", 25, "Carnifex", false, false, [22, 29], [20, 26], [19, 28], [12, 20], [14, 28], [16, 26]),
+        g("Cadius", 23, "Ingen", false, false, [13, 30], [13, 28], [11, 22], [12, 25], [12, 24], [11, 21]),
+        g("Euninus", 32, "Murmillo", false, false, [19, 27], [16, 28], [15, 24], [14, 20], [15, 21], [16, 27]),
+        g("Pheres", 34, "Ingen", false, false, [10, 27], [12, 29], [10, 23], [12, 17], [11, 28], [12, 28]),
+        g("Fonteius", null, "Dimachaerus", false, false, [22, 22], [24, 24], [22, 25], [17, 17], [20, 20], [17, 17])
+      ];
+    }
+
+    function g(navn, alder, klasse, oldTrait, disciplined, vit, str, agi, int_, cha, end) {
+      return {
+        id: uid(),
+        navn: navn,
+        alder: alder,
+        klasse: klasse,
+        oldTrait: !!oldTrait,
+        disciplined: !!disciplined,
+        stats: {
+          vit: { naa: vit[0], maks: vit[1] },
+          str: { naa: str[0], maks: str[1] },
+          agi: { naa: agi[0], maks: agi[1] },
+          int: { naa: int_[0], maks: int_[1] },
+          cha: { naa: cha[0], maks: cha[1] },
+          end: { naa: end[0], maks: end[1] }
+        }
+      };
+    }
+
+    function uid() {
+      if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+      return "g-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function num(v, fallback) {
+      if (v === "" || v === null || typeof v === "undefined") return fallback;
+      var n = Number(v);
+      return isFinite(n) ? n : fallback;
+    }
+
+    function parseAge(v) {
+      if (v === "" || v === null || typeof v === "undefined") return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function sumNaa(gl) {
+      var s = 0, i;
+      for (i = 0; i < STATS.length; i++) s += num(gl.stats[STATS[i].key].naa, 0);
+      return s;
+    }
+
+    function sumMaks(gl) {
+      var s = 0, i;
+      for (i = 0; i < STATS.length; i++) s += num(gl.stats[STATS[i].key].maks, 0);
+      return s;
+    }
+
+    function agePenalty(alder) {
+      if (alder === null || typeof alder === "undefined" || alder === "") return 0;
+      var a = Number(alder);
+      if (!isFinite(a)) return 0;
+      if (a <= 29) return 0;
+      if (a <= 31) return AGE_PENALTY.mild;
+      if (a <= 33) return AGE_PENALTY.larger;
+      return AGE_PENALTY.big;
+    }
+
+    function rankScore(gl) {
+      return sumMaks(gl) + CURRENT_WEIGHT * sumNaa(gl) - agePenalty(gl.alder) - (gl.oldTrait ? OLD_PENALTY : 0);
+    }
+
+    function classFitScore(gl, className) {
+      var meta = CLASS_META[className];
+      var score = 0;
+      var k;
+      for (k in meta.weights) {
+        if (meta.weights.hasOwnProperty(k)) score += num(gl.stats[k].maks, 0) * meta.weights[k];
+      }
+      if (className === "Carnifex" && num(gl.stats.str.maks, 0) >= 25) score += SHIELD_BREAKER_BONUS;
+      return score;
+    }
+
+    function classRequirement(gl, className) {
+      var meta = CLASS_META[className];
+      var naa = num(gl.stats[meta.kravStat].naa, 0);
+      var maks = num(gl.stats[meta.kravStat].maks, 0);
+      if (naa >= 10) return { status: "met", text: "Krav oppfylt nå (" + meta.kravNavn + " " + fmtNum(naa) + ")" };
+      if (maks >= 10) return { status: "later", text: "Når kravet ved trening (trenger 10 " + meta.kravNavn.toLowerCase() + ", har " + fmtNum(naa) + "/" + fmtNum(maks) + ")" };
+      return { status: "never", text: "Når aldri kravet (tak " + fmtNum(maks) + " i " + meta.kravNavn.toLowerCase() + ")" };
+    }
+
+    function classReason(gl, className) {
+      var meta = CLASS_META[className];
+      var extra = "";
+      if (className === "Carnifex") {
+        var strMaks = num(gl.stats.str.maks, 0);
+        if (strMaks >= 25) extra = " Shield Breaker ved 25 styrke (tak " + fmtNum(strMaks) + ").";
+        else if (strMaks >= 15) extra = " Unstoppable Swing ved 15 styrke; Shield Breaker krever 25 (tak " + fmtNum(strMaks) + ").";
+        else extra = " Unstoppable Swing ved 15 styrke og Shield Breaker ved 25 (tak " + fmtNum(strMaks) + ").";
+      }
+      return meta.reason + extra;
+    }
+
+    function topClasses(gl, n) {
+      n = n || 3;
+      var names = [];
+      var name;
+      for (name in CLASS_META) {
+        if (CLASS_META.hasOwnProperty(name)) names.push(name);
+      }
+      names.sort(function (a, b) {
+        var sa = classFitScore(gl, a);
+        var sb = classFitScore(gl, b);
+        if (sb !== sa) return sb - sa;
+        return a.localeCompare(b, "nb");
+      });
+      var out = [];
+      var i;
+      for (i = 0; i < names.length && i < n; i++) {
+        out.push({
+          name: names[i],
+          score: classFitScore(gl, names[i]),
+          requirement: classRequirement(gl, names[i]),
+          reason: classReason(gl, names[i])
+        });
+      }
+      return out;
+    }
+
+    function merknader(gl, place, total) {
+      var tags = [];
+      if (place === 1) tags.push({ t: "Bygg mest på", k: "gold" });
+      var vekst = sumMaks(gl) - sumNaa(gl);
+      if (vekst <= 0) tags.push({ t: "Ferdig utviklet", k: "" });
+      else if (vekst <= 5) tags.push({ t: "Nesten ferdig utviklet", k: "" });
+      if (gl.oldTrait) tags.push({ t: "Gammel – risiko", k: "risk" });
+      else if (gl.alder !== null && Number(gl.alder) >= 32) tags.push({ t: "Gammel – risiko", k: "risk" });
+      if (gl.disciplined) tags.push({ t: "Disiplinert", k: "good" });
+      if (place === total && total > 1) tags.push({ t: "Ryker først", k: "out" });
+      return tags;
+    }
+
+    function compareRank(a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.tak !== a.tak) return b.tak - a.tak;
+      var aa = a.alder === null ? 999 : a.alder;
+      var ba = b.alder === null ? 999 : b.alder;
+      if (aa !== ba) return aa - ba;
+      return (a.navn || "").localeCompare(b.navn || "", "nb");
+    }
+
+    function ranked(list) {
+      var rows = [];
+      var i;
+      for (i = 0; i < list.length; i++) {
+        var gl = list[i];
+        rows.push({
+          gl: gl,
+          navn: gl.navn || "Uten navn",
+          naa: sumNaa(gl),
+          tak: sumMaks(gl),
+          vekst: sumMaks(gl) - sumNaa(gl),
+          alder: gl.alder,
+          score: rankScore(gl)
+        });
+      }
+      rows.sort(compareRank);
+      return rows;
+    }
+
+    function fmtNum(n) {
+      if (!isFinite(n)) return "—";
+      return String(n).replace(".", ",");
+    }
+
+    function fmtScore(n) {
+      if (!isFinite(n)) return "—";
+      var r = Math.round(n * 10) / 10;
+      return r.toFixed(1).replace(".", ",");
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function tagsHtml(tags) {
+      var i, html = "";
+      for (i = 0; i < tags.length; i++) {
+        html += '<span class="tag' + (tags[i].k ? " " + tags[i].k : "") + '">' + escapeHtml(tags[i].t) + "</span>";
+      }
+      return html;
+    }
+
+    var state = { gladiators: [] };
+
+    function payload() {
+      return { version: 1, gladiators: state.gladiators };
+    }
+
+    function load() {
+      probeStorage();
+      try {
+        var raw = storageGet(STORAGE_KEY);
+        if (!raw) {
+          state.gladiators = exampleGladiators();
+          save();
+          return;
+        }
+        var parsed = JSON.parse(raw);
+        var list = normalizeImport(parsed);
+        if (!list.length) throw new Error("tom");
+        state.gladiators = list;
+      } catch (err) {
+        state.gladiators = exampleGladiators();
+      }
+      updateStorageBanner();
+    }
+
+    function save() {
+      var ok = storageSet(STORAGE_KEY, JSON.stringify(payload()));
+      updateStorageBanner();
+      return ok;
+    }
+
+    function updateStorageBanner() {
+      var el = document.getElementById("storage-banner");
+      if (!el) return;
+      if (storageOk) {
+        el.hidden = true;
+        el.textContent = "";
+        return;
+      }
+      el.hidden = false;
+      el.textContent = "Nettleseren kunne ikke lagre data for neste gang du åpner siden (ofte i in-app-forhåndsvisning). Endringer gjelder bare til du lukker fanen. Bruk «Kopier JSON» eller «Last ned JSON» for en sikkerhetskopi, og åpne siden i Chrome, Edge, Firefox eller Safari.";
+    }
+
+    function normalizeImport(data) {
+      var arr = null;
+      if (Object.prototype.toString.call(data) === "[object Array]") arr = data;
+      else if (data && Object.prototype.toString.call(data.gladiators) === "[object Array]") arr = data.gladiators;
+      if (!arr) throw new Error("Ugyldig fil. Forventet et objekt med «gladiators» eller en liste.");
+      var out = [];
+      var i;
+      for (i = 0; i < arr.length; i++) out.push(normalizeOne(arr[i]));
+      return out;
+    }
+
+    function pickStat(src, key) {
+      var s = (src && (src.stats || src.statistikk || src)) || {};
+      var v = s[key] || s[key.toUpperCase()] || {};
+      var naa, maks;
+      if (v && typeof v === "object" && typeof v.length === "number") {
+        naa = v[0]; maks = v[1];
+      } else {
+        naa = v.naa;
+        if (typeof naa === "undefined") naa = v.now;
+        if (typeof naa === "undefined") naa = v["nå"];
+        maks = v.maks;
+        if (typeof maks === "undefined") maks = v.max;
+      }
+      return { naa: num(naa, 0), maks: num(maks, 0) };
+    }
+
+    function normalizeOne(raw) {
+      if (!raw || typeof raw !== "object") raw = {};
+      var klasse = raw.klasse || raw.class || "Ingen";
+      var ki, found = false;
+      for (ki = 0; ki < KLASSER.length; ki++) if (KLASSER[ki] === klasse) found = true;
+      if (!found) klasse = "Ingen";
+      var stats = {};
+      var i;
+      for (i = 0; i < STATS.length; i++) stats[STATS[i].key] = pickStat(raw, STATS[i].key);
+      return {
+        id: raw.id || uid(),
+        navn: raw.navn || raw.name || "",
+        alder: parseAge(typeof raw.alder !== "undefined" ? raw.alder : raw.age),
+        klasse: klasse,
+        oldTrait: !!(raw.oldTrait || raw.old || raw["Old-trait"]),
+        disciplined: !!(raw.disciplined || raw.Disciplined || raw.disiplinert || raw.Disiplinert),
+        stats: stats
+      };
+    }
+
+    function toast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+    }
+
+    function askConfirm(message, okLabel) {
+      return new Promise(function (resolve) {
+        var back = document.getElementById("modal-back");
+        var text = document.getElementById("modal-text");
+        var ok = document.getElementById("modal-ok");
+        var cancel = document.getElementById("modal-cancel");
+        text.textContent = message;
+        ok.textContent = okLabel || "OK";
+        back.hidden = false;
+        function done(val) {
+          back.hidden = true;
+          ok.removeEventListener("click", onOk);
+          cancel.removeEventListener("click", onCancel);
+          back.removeEventListener("click", onBack);
+          resolve(val);
+        }
+        function onOk() { done(true); }
+        function onCancel() { done(false); }
+        function onBack(e) { if (e.target === back) done(false); }
+        ok.addEventListener("click", onOk);
+        cancel.addEventListener("click", onCancel);
+        back.addEventListener("click", onBack);
+        ok.focus();
+      });
+    }
+
+    function render() {
+      renderBalance();
+      renderRank();
+      renderClasses();
+      renderEditor();
+    }
+
+    function renderBalance() {
+      var counts = {};
+      var i, k;
+      for (i = 0; i < KLASSER.length; i++) counts[KLASSER[i]] = 0;
+      for (i = 0; i < state.gladiators.length; i++) {
+        k = state.gladiators[i].klasse;
+        if (!counts.hasOwnProperty(k)) k = "Ingen";
+        counts[k] += 1;
+      }
+      var chips = "";
+      for (i = 0; i < KLASSER.length; i++) {
+        k = KLASSER[i];
+        chips += '<span class="chip">' + escapeHtml(k) + " <strong>" + counts[k] + "</strong></span>";
+      }
+      var hints = [];
+      if (state.gladiators.length === 0) hints.push("Stallen er tom.");
+      if (counts.Murmillo === 0 && state.gladiators.length) hints.push("Ingen tank (Murmillo) i stallen.");
+      else if (counts.Murmillo === 1) hints.push("Kun 1 tank (Murmillo).");
+      var many = ["Dimachaerus", "Carnifex", "Hoplomachus", "Retiarius", "Ferox", "Murmillo"];
+      for (i = 0; i < many.length; i++) {
+        if (counts[many[i]] >= 3) hints.push("Mange " + many[i] + " (" + counts[many[i]] + ").");
+      }
+      if (counts.Ingen >= 2) hints.push(counts.Ingen + " uten valgt klasse.");
+      var missing = [];
+      var fight = ["Murmillo", "Dimachaerus", "Hoplomachus", "Retiarius", "Carnifex", "Ferox"];
+      for (i = 0; i < fight.length; i++) if (counts[fight[i]] === 0) missing.push(fight[i]);
+      if (missing.length && state.gladiators.length) {
+        hints.push("Mangler klasse for Class Day: " + missing.join(", ") + ".");
+      }
+      var hintHtml = "";
+      if (hints.length) {
+        hintHtml = "<ul class=\"hints\">";
+        for (i = 0; i < hints.length; i++) hintHtml += "<li>" + escapeHtml(hints[i]) + "</li>";
+        hintHtml += "</ul>";
+      }
+      var note = "<p class=\"note\">Class Day (fra 30 prestisje) lar bare én klasse kjempe, med tredobbel belønning i gull, prestisje og XP. Derfor lønner det seg å ha litt variasjon i stallen.</p>";
+      document.getElementById("lagbalanse").innerHTML = '<div class="balance">' + chips + "</div>" + hintHtml + note;
+    }
+
+    function renderRank() {
+      var rows = ranked(state.gladiators);
+      var body = document.getElementById("rank-body");
+      var cards = document.getElementById("rank-cards");
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="8">Ingen gladiatorer i stallen.</td></tr>';
+        cards.innerHTML = "<p class=\"lede\">Ingen gladiatorer i stallen.</p>";
+        return;
+      }
+      var table = "";
+      var cardHtml = "";
+      var i;
+      for (i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var place = i + 1;
+        var tags = tagsHtml(merknader(r.gl, place, rows.length));
+        var alder = (r.alder === null || typeof r.alder === "undefined") ? "—" : fmtNum(r.alder);
+        table += "<tr>" +
+          '<td class="plass">' + place + "</td>" +
+          "<td>" + escapeHtml(r.navn) + "</td>" +
+          '<td class="num">' + fmtNum(r.naa) + "</td>" +
+          '<td class="num">' + fmtNum(r.tak) + "</td>" +
+          '<td class="num">' + fmtNum(r.vekst) + "</td>" +
+          '<td class="num">' + alder + "</td>" +
+          '<td class="num">' + fmtScore(r.score) + "</td>" +
+          '<td class="merknad"><div class="tags">' + tags + "</div></td>" +
+          "</tr>";
+        var alderTxt = (r.alder === null || typeof r.alder === "undefined") ? "alder ukjent" : fmtNum(r.alder) + " år";
+        cardHtml += '<article class="rcard">' +
+          '<div class="rhead"><span class="rname"><span class="rplace">' + place + ".</span> " + escapeHtml(r.navn) + "</span>" +
+          "<strong>" + fmtScore(r.score) + "</strong></div>" +
+          '<p class="rmeta">Nå ' + fmtNum(r.naa) + " · Tak " + fmtNum(r.tak) + " · Vekst " + fmtNum(r.vekst) + " · " + alderTxt + "</p>" +
+          '<div class="tags">' + tags + "</div></article>";
+      }
+      body.innerHTML = table;
+      cards.innerHTML = cardHtml;
+    }
+
+    function reqClass(status) {
+      if (status === "met") return "ok";
+      if (status === "later") return "later";
+      return "never";
+    }
+
+    function renderClasses() {
+      var root = document.getElementById("class-grid");
+      var rows = ranked(state.gladiators);
+      if (!rows.length) {
+        root.innerHTML = "<p class=\"lede\">Legg til gladiatorer for å se klasseforslag.</p>";
+        return;
+      }
+      var html = "";
+      var i, j;
+      for (i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var tops = topClasses(r.gl, 3);
+        var rowsHtml = "";
+        for (j = 0; j < tops.length; j++) {
+          var c = tops[j];
+          var req = c.requirement;
+          rowsHtml += '<div class="klass-row">' +
+            '<div class="title"><span class="name">' + (j + 1) + ". " + escapeHtml(c.name) + "</span>" +
+            '<span class="score">poeng ' + fmtScore(c.score) + ' <span class="est">⚠️ estimat</span></span></div>' +
+            "<p>" + escapeHtml(c.reason) + "</p>" +
+            '<p class="' + reqClass(req.status) + '">' + escapeHtml(req.text) + "</p>" +
+            "</div>";
+        }
+        var klasse = r.gl.klasse && r.gl.klasse !== "Ingen" ? " · nå " + r.gl.klasse : " · ingen klasse ennå";
+        var alder = r.alder === null || typeof r.alder === "undefined" ? "alder ukjent" : r.alder + " år";
+        html += '<article class="gcard"><h3>' + escapeHtml(r.navn) + "</h3>" +
+          '<p class="meta">Tak ' + fmtNum(r.tak) + " · " + alder + escapeHtml(klasse) + (r.gl.disciplined ? " · Disiplinert" : "") + "</p>" +
+          rowsHtml + "</article>";
+      }
+      root.innerHTML = html;
+    }
+
+    function klasseOptions(selected) {
+      var html = "";
+      var i;
+      for (i = 0; i < KLASSER.length; i++) {
+        html += '<option value="' + KLASSER[i] + '"' + (selected === KLASSER[i] ? " selected" : "") + ">" + KLASSER[i] + "</option>";
+      }
+      return html;
+    }
+
+    function statsRows(gl, idAttr) {
+      var html = "";
+      var i;
+      for (i = 0; i < STATS.length; i++) {
+        var st = STATS[i];
+        var s = gl.stats[st.key];
+        var bad = num(s.naa, 0) > num(s.maks, 0);
+        var w = bad ? " warn-stat" : "";
+        html += "<tr><td class=\"slabel\">" + escapeHtml(st.label) + "</td>" +
+          '<td class="num"><input type="number" inputmode="numeric" min="0" max="99" step="1" ' + idAttr + ' data-stat="' + st.key + '" data-field="naa" value="' + escapeHtml(s.naa) + '" aria-label="' + escapeHtml(st.label) + ' nå" class="' + w + '"></td>' +
+          '<td class="num"><input type="number" inputmode="numeric" min="0" max="99" step="1" ' + idAttr + ' data-stat="' + st.key + '" data-field="maks" value="' + escapeHtml(s.maks) + '" aria-label="' + escapeHtml(st.label) + ' tak" class="' + w + '"></td></tr>';
+      }
+      return html;
+    }
+
+    function renderEditor() {
+      var root = document.getElementById("editor");
+      if (!state.gladiators.length) {
+        root.innerHTML = "<p class=\"lede\">Ingen gladiatorer ennå. Bruk skjemaet under.</p>";
+        return;
+      }
+      var html = "";
+      var i;
+      for (i = 0; i < state.gladiators.length; i++) {
+        var gl = state.gladiators[i];
+        var alderVal = (gl.alder === null || typeof gl.alder === "undefined") ? "" : gl.alder;
+        html += '<article class="g-edit" data-card="' + gl.id + '">' +
+          "<h3>" + escapeHtml(gl.navn || "Uten navn") + "</h3>" +
+          '<div class="fields top">' +
+          '<label class="field">Navn<input type="text" maxlength="40" data-id="' + gl.id + '" data-field="navn" value="' + escapeHtml(gl.navn) + '" autocapitalize="words"></label>' +
+          '<label class="field">Alder<input type="number" inputmode="numeric" min="14" max="80" step="1" placeholder="—" data-id="' + gl.id + '" data-field="alder" value="' + escapeHtml(alderVal) + '"></label>' +
+          '<label class="field">Nåværende klasse<select data-id="' + gl.id + '" data-field="klasse">' + klasseOptions(gl.klasse) + "</select></label>" +
+          "</div>" +
+          '<div class="checks">' +
+          '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="oldTrait"' + (gl.oldTrait ? " checked" : "") + "> Old-trait</label>" +
+          '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="disciplined"' + (gl.disciplined ? " checked" : "") + "> Disiplinert</label>" +
+          "</div>" +
+          '<table class="stat-table"><thead><tr><th></th><th class="num">Nå</th><th class="num">Tak</th></tr></thead><tbody>' +
+          statsRows(gl, 'data-id="' + gl.id + '"') +
+          "</tbody></table>" +
+          '<div class="edit-actions"><button type="button" class="danger small" data-delete="' + gl.id + '">Slett</button></div>' +
+          "</article>";
+      }
+      root.innerHTML = html;
+    }
+
+    function renderAddStats() {
+      var body = document.getElementById("add-stats");
+      var html = "";
+      var i;
+      for (i = 0; i < STATS.length; i++) {
+        var st = STATS[i];
+        html += "<tr><td class=\"slabel\">" + escapeHtml(st.label) + "</td>" +
+          '<td class="num"><input type="number" inputmode="numeric" min="0" max="99" step="1" id="add-naa-' + st.key + '" value="0" aria-label="' + escapeHtml(st.label) + ' nå"></td>' +
+          '<td class="num"><input type="number" inputmode="numeric" min="0" max="99" step="1" id="add-maks-' + st.key + '" value="0" aria-label="' + escapeHtml(st.label) + ' tak"></td></tr>';
+      }
+      body.innerHTML = html;
+    }
+
+    function findGl(id) {
+      var i;
+      for (i = 0; i < state.gladiators.length; i++) {
+        if (state.gladiators[i].id === id) return state.gladiators[i];
+      }
+      return null;
+    }
+
+    function onEditorChange(e) {
+      var t = e.target;
+      var id = t.getAttribute("data-id");
+      if (!id) return;
+      var gl = findGl(id);
+      if (!gl) return;
+      var field = t.getAttribute("data-field");
+      if (field === "navn") gl.navn = t.value;
+      else if (field === "alder") gl.alder = parseAge(t.value);
+      else if (field === "klasse") gl.klasse = t.value;
+      else if (field === "oldTrait") gl.oldTrait = t.checked;
+      else if (field === "disciplined") gl.disciplined = t.checked;
+      else if (t.getAttribute("data-stat")) {
+        var st = t.getAttribute("data-stat");
+        gl.stats[st][field] = t.value === "" ? 0 : num(t.value, 0);
+      }
+      save();
+      renderBalance();
+      renderRank();
+      renderClasses();
+      if (t.getAttribute("data-stat")) {
+        var s = gl.stats[t.getAttribute("data-stat")];
+        var bad = num(s.naa, 0) > num(s.maks, 0);
+        var row = t.parentNode && t.parentNode.parentNode;
+        if (row && row.tagName === "TR") {
+          var inputs = row.getElementsByTagName("input");
+          var i;
+          for (i = 0; i < inputs.length; i++) {
+            if (bad) inputs[i].className += (inputs[i].className.indexOf("warn-stat") === -1 ? " warn-stat" : "");
+            else inputs[i].className = inputs[i].className.replace(/\s*warn-stat/g, "");
+          }
+        }
+      }
+      var card = t.closest ? t.closest(".g-edit") : null;
+      if (card && field === "navn") {
+        var h = card.getElementsByTagName("h3")[0];
+        if (h) h.textContent = gl.navn || "Uten navn";
+      }
+    }
+
+    function onClick(e) {
+      var t = e.target;
+      while (t && t !== this) {
+        if (t.getAttribute && t.getAttribute("data-delete")) {
+          var id = t.getAttribute("data-delete");
+          var gl = findGl(id);
+          var name = gl && gl.navn ? gl.navn : "denne gladiatoren";
+          askConfirm("Slette " + name + "?", "Slett").then(function (ok) {
+            if (!ok) return;
+            state.gladiators = state.gladiators.filter(function (x) { return x.id !== id; });
+            save();
+            render();
+            toast("Slettet " + name + ".");
+          });
+          return;
+        }
+        t = t.parentNode;
+      }
+    }
+
+    function exportFilename() {
+      var stamp = new Date();
+      var y = stamp.getFullYear();
+      var m = String(stamp.getMonth() + 1);
+      var d = String(stamp.getDate());
+      if (m.length < 2) m = "0" + m;
+      if (d.length < 2) d = "0" + d;
+      return "gladiator-stall-" + y + "-" + m + "-" + d + ".json";
+    }
+
+    function jsonText() {
+      return JSON.stringify(payload(), null, 2);
+    }
+
+    function exportJson() {
+      var text = jsonText();
+      try {
+        var blob = new Blob([text], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = exportFilename();
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 800);
+        toast("JSON lastet ned. Hvis ingenting skjedde, bruk «Kopier JSON».");
+      } catch (err) {
+        copyJson().then(function (ok) {
+          toast(ok ? "Nedlasting virket ikke. JSON er kopiert." : "Nedlasting virket ikke. Åpne «Lim inn JSON» og kopier derfra.");
+          if (!ok) {
+            var ta = document.getElementById("paste-json");
+            document.getElementById("paste-box").open = true;
+            ta.value = text;
+            ta.focus();
+            ta.select();
+          }
+        });
+      }
+    }
+
+    function copyJson() {
+      var text = jsonText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+          return copyFallback(text);
+        });
+      }
+      return Promise.resolve(copyFallback(text));
+    }
+
+    function copyFallback(text) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "readonly");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function importFromText(raw) {
+      var data = JSON.parse(String(raw));
+      var list = normalizeImport(data);
+      state.gladiators = list;
+      save();
+      render();
+      toast("Importerte " + list.length + " gladiator" + (list.length === 1 ? "" : "er") + ".");
+      return list.length;
+    }
+
+    function importJsonFile(file) {
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          importFromText(reader.result);
+        } catch (err) {
+          toast("Kunne ikke importere: " + (err && err.message ? err.message : "ugyldig JSON"));
+        }
+      };
+      reader.onerror = function () { toast("Kunne ikke lese filen."); };
+      reader.readAsText(file);
+    }
+
+    function resetExample() {
+      askConfirm("Dette overskriver stallen din med eksempeldataene. Fortsette?", "Tilbakestill").then(function (ok) {
+        if (!ok) return;
+        state.gladiators = exampleGladiators();
+        save();
+        render();
+        toast("Tilbakestilt til eksempelstall.");
+      });
+    }
+
+    function readAddForm() {
+      var stats = {};
+      var i;
+      for (i = 0; i < STATS.length; i++) {
+        var key = STATS[i].key;
+        var naaEl = document.getElementById("add-naa-" + key);
+        var maksEl = document.getElementById("add-maks-" + key);
+        stats[key] = { naa: num(naaEl && naaEl.value, 0), maks: num(maksEl && maksEl.value, 0) };
+      }
+      var navn = document.getElementById("add-navn").value;
+      return {
+        id: uid(),
+        navn: navn ? navn : "Ny gladiator",
+        alder: parseAge(document.getElementById("add-alder").value),
+        klasse: document.getElementById("add-klasse").value || "Ingen",
+        oldTrait: document.getElementById("add-old").checked,
+        disciplined: document.getElementById("add-disciplined").checked,
+        stats: stats
+      };
+    }
+
+    function clearAddForm() {
+      var form = document.getElementById("add-form");
+      form.reset();
+      var i;
+      for (i = 0; i < STATS.length; i++) {
+        document.getElementById("add-naa-" + STATS[i].key).value = "0";
+        document.getElementById("add-maks-" + STATS[i].key).value = "0";
+      }
+      document.getElementById("add-klasse").value = "Ingen";
+    }
+
+    function addFromForm() {
+      var gl = readAddForm();
+      state.gladiators.push(gl);
+      save();
+      render();
+      clearAddForm();
+      toast("La til " + (gl.navn || "ny gladiator") + ".");
+      var cards = document.querySelectorAll(".g-edit");
+      if (cards.length) {
+        var last = cards[cards.length - 1];
+        if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return gl;
+    }
+
+    document.getElementById("btn-export").addEventListener("click", exportJson);
+    document.getElementById("btn-copy").addEventListener("click", function () {
+      copyJson().then(function (ok) {
+        if (ok) toast("JSON kopiert.");
+        else {
+          document.getElementById("paste-box").open = true;
+          var ta = document.getElementById("paste-json");
+          ta.value = jsonText();
+          ta.focus();
+          ta.select();
+          toast("Kopiering virket ikke. Marker teksten og kopier manuelt.");
+        }
+      });
+    });
+    document.getElementById("btn-import").addEventListener("click", function () {
+      document.getElementById("import-file").click();
+    });
+    document.getElementById("import-file").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      importJsonFile(file);
+      e.target.value = "";
+    });
+    document.getElementById("btn-paste").addEventListener("click", function () {
+      try {
+        importFromText(document.getElementById("paste-json").value);
+        document.getElementById("paste-json").value = "";
+        document.getElementById("paste-box").open = false;
+      } catch (err) {
+        toast("Kunne ikke importere: " + (err && err.message ? err.message : "ugyldig JSON"));
+      }
+    });
+    document.getElementById("btn-reset").addEventListener("click", resetExample);
+    document.getElementById("add-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      addFromForm();
+    });
+    document.getElementById("add-form").addEventListener("reset", function () {
+      setTimeout(clearAddForm, 0);
+    });
+    document.getElementById("editor").addEventListener("input", onEditorChange);
+    document.getElementById("editor").addEventListener("change", onEditorChange);
+    document.getElementById("editor").addEventListener("click", onClick);
+
+    window.GladiatorKalkulator = {
+      exampleGladiators: exampleGladiators,
+      rankScore: rankScore,
+      ranked: ranked,
+      topClasses: topClasses,
+      classFitScore: classFitScore,
+      agePenalty: agePenalty,
+      sumNaa: sumNaa,
+      sumMaks: sumMaks,
+      normalizeImport: normalizeImport,
+      getState: function () { return state; },
+      setGladiators: function (list) { state.gladiators = list; save(); render(); },
+      save: save,
+      load: load,
+      render: render,
+      addFromForm: addFromForm,
+      clearAddForm: clearAddForm,
+      readAddForm: readAddForm,
+      jsonText: jsonText,
+      importFromText: importFromText,
+      copyJson: copyJson,
+      probeStorage: probeStorage,
+      storageMode: function () { return storageMode; },
+      STORAGE_KEY: STORAGE_KEY
+    };
+
+    probeStorage();
+    renderAddStats();
+    load();
+    render();
+  })();
+  </script>
+</body>
+</html>
