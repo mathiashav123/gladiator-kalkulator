@@ -186,6 +186,43 @@
       .table-wrap { display: none; }
       .rank-cards { display: flex; }
     }
+    .klasse-pick { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 10px; }
+    .klasse-pick > span, .klasse-pick label { font-size: .8rem; color: var(--muted); font-weight: 650; }
+    .klasse-pick select { width: 100%; max-width: 16rem; }
+    table.rank .klasse-pick { margin: 0; }
+    table.rank .klasse-pick select { min-height: 40px; padding: 6px 8px; font-size: 15px; max-width: none; min-width: 9.5rem; }
+    .rcard .klasse-pick { margin-top: 10px; }
+    .warns { margin: 0 0 8px; }
+    .warns p { margin: 4px 0; font-size: .88rem; }
+    .train { margin: 10px 0 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .train h4 { margin: 0 0 6px; font-size: .95rem; color: var(--gold); }
+    .train .tnote { margin: 0 0 8px; color: var(--muted); font-size: .85rem; }
+    .train ol { margin: 0; padding-left: 1.2rem; }
+    .train li { margin: 0 0 8px; }
+    .train li .tstat { font-weight: 700; }
+    .train li .tvals { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .train li .treason { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+    .klass-row.valgt { border-left: 3px solid var(--gold); padding-left: 8px; }
+    .stat-steps { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+    .stat-step {
+      display: grid; grid-template-columns: minmax(6.5rem, 1fr) auto auto;
+      align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 8px;
+    }
+    .stat-step .slabel { font-weight: 650; font-size: .92rem; }
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .stepper button {
+      min-width: var(--tap); min-height: var(--tap); width: var(--tap); padding: 0;
+      font-size: 1.45rem; font-weight: 700; line-height: 1; border-radius: 10px;
+    }
+    .stepper .naa-val {
+      min-width: 2.1rem; text-align: center; font-variant-numeric: tabular-nums;
+      font-weight: 700; font-size: 1.05rem;
+    }
+    .tak-lock { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tak-lock .lock { font-size: .75rem; }
+    .stat-step input.tak-edit { width: 4.6rem; min-height: var(--tap); padding: 8px; }
+    .tops-label { margin: 10px 0 6px; font-size: .8rem; color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
     noscript .banner { margin: 16px; }
   </style>
 </head>
@@ -225,6 +262,7 @@
             <tr>
               <th>Plass</th>
               <th>Navn</th>
+              <th>Valgt klasse</th>
               <th class="num">Nå-sum</th>
               <th class="num">Tak-sum</th>
               <th class="num">Gjenstående vekst</th>
@@ -249,13 +287,14 @@
             <li>Ved lik score vinner høyere tak, deretter yngre alder, deretter navn.</li>
           </ul>
           <p>Klassenes poeng er ⚠️ estimat ut fra makstak, ikke en fasit fra spillet. Kravene for å låse opp klasse (10 i én stat) er bekreftet fra spillskjermen.</p>
+          <p><strong>Tren mest på:</strong> først hovedstaten for valgt klasse (eller beste forslag hvis klassen er Ingen), så støttestats etter klassevekting og hvor mye som er igjen til tak. Stats som allerede er på tak hoppes over. For Carnifex vises neste milepæl ved 15 styrke (Unstoppable Swing) og 25 (Shield Breaker). Støttevektingen er ⚠️ estimat.</p>
         </div>
       </details>
     </section>
 
     <section aria-labelledby="klasser-title">
-      <h2 id="klasser-title">Topp 3 klasser</h2>
-      <p class="lede">Basert på <strong>makstak</strong>. Vektingen av stats er <span class="est">⚠️ estimat</span>. Kravene er bekreftet i spillet.</p>
+      <h2 id="klasser-title">Klasse og trening</h2>
+      <p class="lede">Velg klasse direkte på kortet. «Tren mest på» følger valgt klasse, eller beste forslag hvis du lar den stå på Ingen. Vekting og støttestats er <span class="est">⚠️ estimat</span>. Bruk + og − for å oppdatere nå-verdier. Taket er låst her og endres bare under «Endre».</p>
       <div class="class-grid" id="class-grid"></div>
     </section>
 
@@ -263,7 +302,7 @@
       <div class="editor-head">
         <h2 id="editor-title">Gladiatorer</h2>
       </div>
-      <p class="lede">Legg til en ny nederst, eller endre tallene etter hvert som de trener. Alt lagres automatisk i nettleseren.</p>
+      <p class="lede">Bruk + og − for nå-verdier. Taket er låst etter opprettelse – trykk «Endre» for å justere navn, alder, trekk eller tak. Alt lagres automatisk i nettleseren.</p>
 
       <div id="editor"></div>
 
@@ -272,7 +311,7 @@
         <div class="fields top">
           <label class="field">Navn<input type="text" id="add-navn" name="navn" maxlength="40" placeholder="Navn" autocapitalize="words"></label>
           <label class="field">Alder<input type="number" id="add-alder" name="alder" inputmode="numeric" min="14" max="80" step="1" placeholder="—"></label>
-          <label class="field">Nåværende klasse
+          <label class="field">Valgt klasse
             <select id="add-klasse" name="klasse">
               <option value="Ingen" selected>Ingen</option>
               <option value="Murmillo">Murmillo</option>
@@ -570,6 +609,174 @@
       return out;
     }
 
+
+    function statLabel(key) {
+      var i;
+      for (i = 0; i < STATS.length; i++) if (STATS[i].key === key) return STATS[i].label;
+      return key;
+    }
+
+    function effectiveClass(gl) {
+      if (gl.klasse && gl.klasse !== "Ingen" && CLASS_META[gl.klasse]) {
+        return { name: gl.klasse, fromSuggestion: false };
+      }
+      var tops = topClasses(gl, 1);
+      if (tops.length) return { name: tops[0].name, fromSuggestion: true };
+      return null;
+    }
+
+    function carnifexMilestone(naa, maks) {
+      if (naa < 15 && maks >= 15) {
+        return { target: 15, text: "Styrke " + fmtNum(naa) + " → 15 for Unstoppable Swing" };
+      }
+      if (naa < 25 && maks >= 25) {
+        return { target: 25, text: "Styrke " + fmtNum(naa) + " → 25 for Shield Breaker" };
+      }
+      return null;
+    }
+
+    function trainingAdvice(gl) {
+      var eff = effectiveClass(gl);
+      var out = { items: [], className: null, fromSuggestion: false, note: "", warnings: [], allMaxed: false };
+      if (!eff) {
+        out.note = "Ingen klasse å trene mot ennå.";
+        return out;
+      }
+      out.className = eff.name;
+      out.fromSuggestion = eff.fromSuggestion;
+      var meta = CLASS_META[eff.name];
+      var key = meta.kravStat;
+      var tops = topClasses(gl, 3);
+      var inTop = false;
+      var ti;
+      for (ti = 0; ti < tops.length; ti++) if (tops[ti].name === (gl.klasse && gl.klasse !== "Ingen" ? gl.klasse : "")) inTop = true;
+      if (gl.klasse && gl.klasse !== "Ingen") {
+        var req = classRequirement(gl, gl.klasse);
+        if (!inTop) out.warnings.push("Valgt klasse er ikke blant topp 3 forslag.");
+        if (req.status === "later") out.warnings.push(req.text);
+        if (req.status === "never") out.warnings.push(req.text);
+      }
+      if (eff.fromSuggestion) {
+        out.note = "Ingen klasse valgt – råd ut fra beste forslag (" + eff.name + ").";
+      }
+
+      function roomOf(statKey) {
+        return num(gl.stats[statKey].maks, 0) - num(gl.stats[statKey].naa, 0);
+      }
+      function pushItem(statKey, kind, weight) {
+        var naa = num(gl.stats[statKey].naa, 0);
+        var maks = num(gl.stats[statKey].maks, 0);
+        var room = maks - naa;
+        if (room <= 0) return;
+        var reason;
+        var mile = (eff.name === "Carnifex" && statKey === "str") ? carnifexMilestone(naa, maks) : null;
+        if (kind === "key") {
+          reason = "Hovedstat for " + eff.name + " (krav 10 " + meta.kravNavn.toLowerCase() + ").";
+          if (mile) reason += " " + mile.text + ".";
+        } else {
+          reason = "Støttestat for " + eff.name + " ⚠️ estimat.";
+          if (room >= 8) reason += " Stor plass igjen til tak.";
+        }
+        out.items.push({
+          key: statKey,
+          label: statLabel(statKey),
+          naa: naa,
+          maks: maks,
+          room: room,
+          kind: kind,
+          weight: weight || 0,
+          milestone: mile,
+          reason: reason
+        });
+      }
+
+      pushItem(key, "key", meta.weights[key] || 3);
+      var supporters = [];
+      var sk;
+      for (sk in meta.weights) {
+        if (!meta.weights.hasOwnProperty(sk) || sk === key) continue;
+        if (roomOf(sk) <= 0) continue;
+        supporters.push({ key: sk, weight: meta.weights[sk], room: roomOf(sk) });
+      }
+      supporters.sort(function (a, b) {
+        if (b.room !== a.room) return b.room - a.room;
+        if (b.weight !== a.weight) return b.weight - a.weight;
+        return a.key.localeCompare(b.key);
+      });
+      var si;
+      for (si = 0; si < supporters.length && out.items.length < 3; si++) {
+        pushItem(supporters[si].key, "support", supporters[si].weight);
+      }
+      if (!out.items.length) {
+        out.allMaxed = true;
+        out.note = (out.note ? out.note + " " : "") + "Alle relevante stats er på tak for " + eff.name + ".";
+      }
+      return out;
+    }
+
+    function trainingHtml(gl) {
+      var adv = trainingAdvice(gl);
+      var html = '<div class="train"><h4>Tren mest på</h4>';
+      var w;
+      if (adv.warnings && adv.warnings.length) {
+        html += '<div class="warns">';
+        for (w = 0; w < adv.warnings.length; w++) {
+          var cls = adv.warnings[w].indexOf("aldri") !== -1 ? "never" : "later";
+          html += '<p class="' + cls + '">' + escapeHtml(adv.warnings[w]) + "</p>";
+        }
+        html += "</div>";
+      }
+      if (adv.note) html += '<p class="tnote">' + escapeHtml(adv.note) + "</p>";
+      if (adv.items.length) {
+        html += "<ol>";
+        var i;
+        for (i = 0; i < adv.items.length; i++) {
+          var it = adv.items[i];
+          html += "<li><span class=\"tstat\">" + escapeHtml(it.label) + "</span> " +
+            '<span class="tvals">' + fmtNum(it.naa) + "/" + fmtNum(it.maks) + "</span>" +
+            '<span class="treason">' + escapeHtml(it.reason) + "</span></li>";
+        }
+        html += "</ol>";
+      }
+      html += "</div>";
+      return html;
+    }
+
+    function klasseSelectHtml(gl, extraClass) {
+      return '<label class="klasse-pick' + (extraClass ? " " + extraClass : "") + '"><span>Valgt klasse</span>' +
+        '<select data-id="' + gl.id + '" data-field="klasse" data-klasse-select="1" aria-label="Valgt klasse for ' + escapeHtml(gl.navn || "gladiator") + '">' +
+        klasseOptions(gl.klasse) + "</select></label>";
+    }
+
+    function statSteppersHtml(gl, editing) {
+      var html = '<div class="stat-steps">';
+      var i;
+      for (i = 0; i < STATS.length; i++) {
+        var st = STATS[i];
+        var s = gl.stats[st.key];
+        var naa = num(s.naa, 0);
+        var maks = num(s.maks, 0);
+        var minusDis = naa <= 0 ? " disabled" : "";
+        var plusDis = naa >= maks ? " disabled" : "";
+        var takCell;
+        if (editing) {
+          var bad = naa > maks ? " warn-stat" : "";
+          takCell = '<input type="number" class="tak-edit' + bad + '" inputmode="numeric" min="0" max="99" step="1" data-id="' + gl.id + '" data-stat="' + st.key + '" data-field="maks" value="' + escapeHtml(s.maks) + '" aria-label="' + escapeHtml(st.label) + ' tak">';
+        } else {
+          takCell = '<span class="tak-lock"><span class="lock">tak</span> ' + fmtNum(maks) + "</span>";
+        }
+        html += '<div class="stat-step" data-stat-row="' + st.key + '">' +
+          '<span class="slabel">' + escapeHtml(st.label) + "</span>" +
+          '<div class="stepper">' +
+          '<button type="button" data-nudge="' + gl.id + '" data-stat="' + st.key + '" data-delta="-1" aria-label="Senk ' + escapeHtml(st.label) + '"' + minusDis + ">−</button>" +
+          '<span class="naa-val" data-naa-display="' + gl.id + '" data-stat="' + st.key + '">' + fmtNum(naa) + "</span>" +
+          '<button type="button" data-nudge="' + gl.id + '" data-stat="' + st.key + '" data-delta="1" aria-label="Øk ' + escapeHtml(st.label) + '"' + plusDis + ">+</button>" +
+          "</div>" + takCell + "</div>";
+      }
+      html += "</div>";
+      return html;
+    }
+
     function merknader(gl, place, total) {
       var tags = [];
       if (place === 1) tags.push({ t: "Bygg mest på", k: "gold" });
@@ -639,7 +846,7 @@
       return html;
     }
 
-    var state = { gladiators: [] };
+    var state = { gladiators: [], editingId: null };
 
     function payload() {
       return { version: 1, gladiators: state.gladiators };
@@ -711,7 +918,7 @@
 
     function normalizeOne(raw) {
       if (!raw || typeof raw !== "object") raw = {};
-      var klasse = raw.klasse || raw.class || "Ingen";
+      var klasse = raw.valgtKlasse || raw.klasse || raw.class || raw.valgt_klasse || "Ingen";
       var ki, found = false;
       for (ki = 0; ki < KLASSER.length; ki++) if (KLASSER[ki] === klasse) found = true;
       if (!found) klasse = "Ingen";
@@ -814,7 +1021,7 @@
       var body = document.getElementById("rank-body");
       var cards = document.getElementById("rank-cards");
       if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="8">Ingen gladiatorer i stallen.</td></tr>';
+        body.innerHTML = '<tr><td colspan="9">Ingen gladiatorer i stallen.</td></tr>';
         cards.innerHTML = "<p class=\"lede\">Ingen gladiatorer i stallen.</p>";
         return;
       }
@@ -829,6 +1036,7 @@
         table += "<tr>" +
           '<td class="plass">' + place + "</td>" +
           "<td>" + escapeHtml(r.navn) + "</td>" +
+          "<td>" + klasseSelectHtml(r.gl) + "</td>" +
           '<td class="num">' + fmtNum(r.naa) + "</td>" +
           '<td class="num">' + fmtNum(r.tak) + "</td>" +
           '<td class="num">' + fmtNum(r.vekst) + "</td>" +
@@ -841,7 +1049,9 @@
           '<div class="rhead"><span class="rname"><span class="rplace">' + place + ".</span> " + escapeHtml(r.navn) + "</span>" +
           "<strong>" + fmtScore(r.score) + "</strong></div>" +
           '<p class="rmeta">Nå ' + fmtNum(r.naa) + " · Tak " + fmtNum(r.tak) + " · Vekst " + fmtNum(r.vekst) + " · " + alderTxt + "</p>" +
-          '<div class="tags">' + tags + "</div></article>";
+          '<div class="tags">' + tags + "</div>" +
+          klasseSelectHtml(r.gl) +
+          "</article>";
       }
       body.innerHTML = table;
       cards.innerHTML = cardHtml;
@@ -857,7 +1067,7 @@
       var root = document.getElementById("class-grid");
       var rows = ranked(state.gladiators);
       if (!rows.length) {
-        root.innerHTML = "<p class=\"lede\">Legg til gladiatorer for å se klasseforslag.</p>";
+        root.innerHTML = "<p class=\"lede\">Legg til gladiatorer for å se klasseforslag og treningsråd.</p>";
         return;
       }
       var html = "";
@@ -865,22 +1075,40 @@
       for (i = 0; i < rows.length; i++) {
         var r = rows[i];
         var tops = topClasses(r.gl, 3);
+        var chosen = r.gl.klasse && r.gl.klasse !== "Ingen" ? r.gl.klasse : "";
         var rowsHtml = "";
+        var seen = {};
         for (j = 0; j < tops.length; j++) {
           var c = tops[j];
+          seen[c.name] = true;
           var req = c.requirement;
-          rowsHtml += '<div class="klass-row">' +
-            '<div class="title"><span class="name">' + (j + 1) + ". " + escapeHtml(c.name) + "</span>" +
+          var valgt = chosen && c.name === chosen;
+          rowsHtml += '<div class="klass-row' + (valgt ? " valgt" : "") + '">' +
+            '<div class="title"><span class="name">' + (j + 1) + ". " + escapeHtml(c.name) + (valgt ? " · valgt" : "") + "</span>" +
             '<span class="score">poeng ' + fmtScore(c.score) + ' <span class="est">⚠️ estimat</span></span></div>' +
             "<p>" + escapeHtml(c.reason) + "</p>" +
             '<p class="' + reqClass(req.status) + '">' + escapeHtml(req.text) + "</p>" +
             "</div>";
         }
-        var klasse = r.gl.klasse && r.gl.klasse !== "Ingen" ? " · nå " + r.gl.klasse : " · ingen klasse ennå";
+        if (chosen && !seen[chosen] && CLASS_META[chosen]) {
+          var extraReq = classRequirement(r.gl, chosen);
+          var extraScore = classFitScore(r.gl, chosen);
+          rowsHtml += '<div class="klass-row valgt">' +
+            '<div class="title"><span class="name">Valgt: ' + escapeHtml(chosen) + " (ikke i topp 3)</span>" +
+            '<span class="score">poeng ' + fmtScore(extraScore) + ' <span class="est">⚠️ estimat</span></span></div>' +
+            "<p>" + escapeHtml(classReason(r.gl, chosen)) + "</p>" +
+            '<p class="' + reqClass(extraReq.status) + '">' + escapeHtml(extraReq.text) + "</p>" +
+            "</div>";
+        }
         var alder = r.alder === null || typeof r.alder === "undefined" ? "alder ukjent" : r.alder + " år";
-        html += '<article class="gcard"><h3>' + escapeHtml(r.navn) + "</h3>" +
-          '<p class="meta">Tak ' + fmtNum(r.tak) + " · " + alder + escapeHtml(klasse) + (r.gl.disciplined ? " · Disiplinert" : "") + "</p>" +
-          rowsHtml + "</article>";
+        html += '<article class="gcard" data-card="' + r.gl.id + '"><h3>' + escapeHtml(r.navn) + "</h3>" +
+          '<p class="meta">Tak ' + fmtNum(r.tak) + " · " + alder + (r.gl.disciplined ? " · Disiplinert" : "") + "</p>" +
+          klasseSelectHtml(r.gl) +
+          trainingHtml(r.gl) +
+          '<p class="tops-label">Topp 3 klasser</p>' +
+          rowsHtml +
+          statSteppersHtml(r.gl, false) +
+          "</article>";
       }
       root.innerHTML = html;
     }
@@ -919,23 +1147,33 @@
       var i;
       for (i = 0; i < state.gladiators.length; i++) {
         var gl = state.gladiators[i];
+        var editing = state.editingId === gl.id;
         var alderVal = (gl.alder === null || typeof gl.alder === "undefined") ? "" : gl.alder;
         html += '<article class="g-edit" data-card="' + gl.id + '">' +
-          "<h3>" + escapeHtml(gl.navn || "Uten navn") + "</h3>" +
-          '<div class="fields top">' +
-          '<label class="field">Navn<input type="text" maxlength="40" data-id="' + gl.id + '" data-field="navn" value="' + escapeHtml(gl.navn) + '" autocapitalize="words"></label>' +
-          '<label class="field">Alder<input type="number" inputmode="numeric" min="14" max="80" step="1" placeholder="—" data-id="' + gl.id + '" data-field="alder" value="' + escapeHtml(alderVal) + '"></label>' +
-          '<label class="field">Nåværende klasse<select data-id="' + gl.id + '" data-field="klasse">' + klasseOptions(gl.klasse) + "</select></label>" +
-          "</div>" +
-          '<div class="checks">' +
-          '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="oldTrait"' + (gl.oldTrait ? " checked" : "") + "> Old-trait</label>" +
-          '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="disciplined"' + (gl.disciplined ? " checked" : "") + "> Disiplinert</label>" +
-          "</div>" +
-          '<table class="stat-table"><thead><tr><th></th><th class="num">Nå</th><th class="num">Tak</th></tr></thead><tbody>' +
-          statsRows(gl, 'data-id="' + gl.id + '"') +
-          "</tbody></table>" +
-          '<div class="edit-actions"><button type="button" class="danger small" data-delete="' + gl.id + '">Slett</button></div>' +
-          "</article>";
+          "<h3>" + escapeHtml(gl.navn || "Uten navn") + "</h3>";
+        if (editing) {
+          html += '<div class="fields top">' +
+            '<label class="field">Navn<input type="text" maxlength="40" data-id="' + gl.id + '" data-field="navn" value="' + escapeHtml(gl.navn) + '" autocapitalize="words"></label>' +
+            '<label class="field">Alder<input type="number" inputmode="numeric" min="14" max="80" step="1" placeholder="—" data-id="' + gl.id + '" data-field="alder" value="' + escapeHtml(alderVal) + '"></label>' +
+            '<label class="field">Valgt klasse<select data-id="' + gl.id + '" data-field="klasse" data-klasse-select="1">' + klasseOptions(gl.klasse) + "</select></label>" +
+            "</div>" +
+            '<div class="checks">' +
+            '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="oldTrait"' + (gl.oldTrait ? " checked" : "") + "> Old-trait</label>" +
+            '<label class="check"><input type="checkbox" data-id="' + gl.id + '" data-field="disciplined"' + (gl.disciplined ? " checked" : "") + "> Disiplinert</label>" +
+            "</div>";
+        } else {
+          var alderTxt = (gl.alder === null || typeof gl.alder === "undefined") ? "alder ukjent" : fmtNum(gl.alder) + " år";
+          html += '<p class="lede" style="margin-bottom:8px">' + escapeHtml(alderTxt) + (gl.disciplined ? " · Disiplinert" : "") + (gl.oldTrait ? " · Old-trait" : "") + "</p>" +
+            klasseSelectHtml(gl);
+        }
+        html += statSteppersHtml(gl, editing) +
+          '<div class="edit-actions">' +
+          (editing
+            ? '<button type="button" class="primary" data-done-edit="' + gl.id + '">Ferdig</button>' +
+              '<button type="button" class="danger small" data-delete="' + gl.id + '">Slett</button>'
+            : '<button type="button" data-start-edit="' + gl.id + '">Endre</button>' +
+              '<button type="button" class="danger small" data-delete="' + gl.id + '">Slett</button>') +
+          "</div></article>";
       }
       root.innerHTML = html;
     }
@@ -961,6 +1199,38 @@
       return null;
     }
 
+    function refreshViews(keepEditor) {
+      var y = window.scrollY || window.pageYOffset || 0;
+      save();
+      renderBalance();
+      renderRank();
+      renderClasses();
+      if (!keepEditor) renderEditor();
+      if (typeof window.scrollTo === "function") window.scrollTo(0, y);
+    }
+
+    function setChosenClass(id, value) {
+      var gl = findGl(id);
+      if (!gl) return;
+      var found = false;
+      var i;
+      for (i = 0; i < KLASSER.length; i++) if (KLASSER[i] === value) found = true;
+      gl.klasse = found ? value : "Ingen";
+      refreshViews(false);
+    }
+
+    function nudgeStat(id, statKey, delta) {
+      var gl = findGl(id);
+      if (!gl || !gl.stats[statKey]) return null;
+      var maks = num(gl.stats[statKey].maks, 0);
+      var naa = num(gl.stats[statKey].naa, 0) + (delta < 0 ? -1 : 1);
+      if (naa < 0) naa = 0;
+      if (naa > maks) naa = maks;
+      gl.stats[statKey].naa = naa;
+      refreshViews(false);
+      return naa;
+    }
+
     function onEditorChange(e) {
       var t = e.target;
       var id = t.getAttribute("data-id");
@@ -970,46 +1240,64 @@
       var field = t.getAttribute("data-field");
       if (field === "navn") gl.navn = t.value;
       else if (field === "alder") gl.alder = parseAge(t.value);
-      else if (field === "klasse") gl.klasse = t.value;
-      else if (field === "oldTrait") gl.oldTrait = t.checked;
+      else if (field === "klasse") {
+        setChosenClass(id, t.value);
+        return;
+      } else if (field === "oldTrait") gl.oldTrait = t.checked;
       else if (field === "disciplined") gl.disciplined = t.checked;
       else if (t.getAttribute("data-stat")) {
         var st = t.getAttribute("data-stat");
-        gl.stats[st][field] = t.value === "" ? 0 : num(t.value, 0);
-      }
-      save();
-      renderBalance();
-      renderRank();
-      renderClasses();
-      if (t.getAttribute("data-stat")) {
-        var s = gl.stats[t.getAttribute("data-stat")];
-        var bad = num(s.naa, 0) > num(s.maks, 0);
-        var row = t.parentNode && t.parentNode.parentNode;
-        if (row && row.tagName === "TR") {
-          var inputs = row.getElementsByTagName("input");
-          var i;
-          for (i = 0; i < inputs.length; i++) {
-            if (bad) inputs[i].className += (inputs[i].className.indexOf("warn-stat") === -1 ? " warn-stat" : "");
-            else inputs[i].className = inputs[i].className.replace(/\s*warn-stat/g, "");
-          }
+        var val = t.value === "" ? 0 : num(t.value, 0);
+        if (field === "maks") {
+          gl.stats[st].maks = val;
+          if (num(gl.stats[st].naa, 0) > val) gl.stats[st].naa = val;
+        } else if (field === "naa") {
+          var maks = num(gl.stats[st].maks, 0);
+          if (val < 0) val = 0;
+          if (val > maks) val = maks;
+          gl.stats[st].naa = val;
         }
+      } else {
+        return;
       }
-      var card = t.closest ? t.closest(".g-edit") : null;
-      if (card && field === "navn") {
-        var h = card.getElementsByTagName("h3")[0];
-        if (h) h.textContent = gl.navn || "Uten navn";
+      refreshViews(true);
+      if (field === "navn") {
+        var card = t.closest ? t.closest(".g-edit") : null;
+        if (card) {
+          var h = card.getElementsByTagName("h3")[0];
+          if (h) h.textContent = gl.navn || "Uten navn";
+        }
       }
     }
 
     function onClick(e) {
       var t = e.target;
-      while (t && t !== this) {
-        if (t.getAttribute && t.getAttribute("data-delete")) {
+      while (t && t !== this && t !== document.body) {
+        if (!t.getAttribute) { t = t.parentNode; continue; }
+        if (t.getAttribute("data-nudge")) {
+          e.preventDefault();
+          nudgeStat(t.getAttribute("data-nudge"), t.getAttribute("data-stat"), num(t.getAttribute("data-delta"), 0));
+          return;
+        }
+        if (t.getAttribute("data-start-edit")) {
+          state.editingId = t.getAttribute("data-start-edit");
+          renderEditor();
+          var card = document.querySelector('.g-edit[data-card="' + state.editingId + '"]');
+          if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        if (t.getAttribute("data-done-edit")) {
+          state.editingId = null;
+          renderEditor();
+          return;
+        }
+        if (t.getAttribute("data-delete")) {
           var id = t.getAttribute("data-delete");
           var gl = findGl(id);
           var name = gl && gl.navn ? gl.navn : "denne gladiatoren";
           askConfirm("Slette " + name + "?", "Slett").then(function (ok) {
             if (!ok) return;
+            if (state.editingId === id) state.editingId = null;
             state.gladiators = state.gladiators.filter(function (x) { return x.id !== id; });
             save();
             render();
@@ -1213,9 +1501,17 @@
     document.getElementById("add-form").addEventListener("reset", function () {
       setTimeout(clearAddForm, 0);
     });
-    document.getElementById("editor").addEventListener("input", onEditorChange);
-    document.getElementById("editor").addEventListener("change", onEditorChange);
-    document.getElementById("editor").addEventListener("click", onClick);
+    var wrap = document.querySelector(".wrap");
+    wrap.addEventListener("input", onEditorChange);
+    wrap.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t && t.getAttribute("data-klasse-select")) {
+        setChosenClass(t.getAttribute("data-id"), t.value);
+        return;
+      }
+      onEditorChange(e);
+    });
+    wrap.addEventListener("click", onClick);
 
     window.GladiatorKalkulator = {
       exampleGladiators: exampleGladiators,
@@ -1240,7 +1536,11 @@
       copyJson: copyJson,
       probeStorage: probeStorage,
       storageMode: function () { return storageMode; },
-      STORAGE_KEY: STORAGE_KEY
+      STORAGE_KEY: STORAGE_KEY,
+      trainingAdvice: trainingAdvice,
+      effectiveClass: effectiveClass,
+      setChosenClass: setChosenClass,
+      nudgeStat: nudgeStat
     };
 
     probeStorage();
